@@ -44,7 +44,7 @@ class DefaultNotificationDataReceiverSpecs: QuickSpec {
         }
 
         it("onNotificationDataReceived 호출 시 저장이 비동기로 실행된다") {
-            receiver.onNotificationDataReceived(data: testData, timestamp: testTimestamp)
+            receiver.onNotificationDataReceived(data: testData, clickData: .from(data: testData, actionIdentifier: nil)!, timestamp: testTimestamp)
 
             dispatchQueue.sync {
                 expect(mockRepository.getEntities(workspaceId: 123, environmentId: 456).count).to(equal(1))

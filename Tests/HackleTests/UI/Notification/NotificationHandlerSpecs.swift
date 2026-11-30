@@ -14,9 +14,11 @@ import UIKit
 // Mock 객체
 class MockNotificationDataReceiver: NotificationDataReceiver {
     var receivedData: NotificationData?
+    var receivedClickData: NotificationClickData?
     var receivedTimestamp: Date?
-    func onNotificationDataReceived(data: NotificationData, timestamp: Date) {
+    func onNotificationDataReceived(data: NotificationData, clickData: NotificationClickData, timestamp: Date) {
         receivedData = data
+        receivedClickData = clickData
         receivedTimestamp = timestamp
     }
 }
@@ -44,21 +46,23 @@ class NotificationHandlerSpecs: QuickSpec {
 
             it("trackPushClickEvent가 receiver.onNotificationDataReceived를 호출한다") {
                 let testData = mockNotificationData()
+                let testClickData = mockClickData()
                 let testTimestamp = Date()
 
-                handler.trackPushClickEvent(notificationData: testData, timestamp: testTimestamp)
+                handler.trackPushClickEvent(notificationData: testData, clickData: testClickData, timestamp: testTimestamp)
 
                 expect(mockReceiver.receivedData?.pushMessageId).to(equal(1))
+                expect(mockReceiver.receivedClickData).to(beIdenticalTo(testClickData))
                 expect(mockReceiver.receivedTimestamp).to(equal(testTimestamp))
             }
 
             it("handlePushClickAction이 deepLink이고 https scheme이면 urlHandler.open을 호출한다") {
-                let testData = mockNotificationData(
+                let testData = mockClickData(
                     clickAction: .deepLink,
                     link: "https://www.hackle.io"
                 )
 
-                handler.handlePushClickAction(notificationData: testData)
+                handler.handlePushClickAction(clickData: testData)
 
                 // toEventually로 비동기 Task 완료 대기
                 expect(mockUrlHandler.openCallCount).toEventually(equal(1), timeout: .seconds(5))
@@ -66,12 +70,12 @@ class NotificationHandlerSpecs: QuickSpec {
             }
 
             it("handlePushClickAction이 deepLink이고 custom scheme이면 urlHandler.open을 호출한다") {
-                let testData = mockNotificationData(
+                let testData = mockClickData(
                     clickAction: .deepLink,
                     link: "hackleapp://www.hackle.io"
                 )
 
-                handler.handlePushClickAction(notificationData: testData)
+                handler.handlePushClickAction(clickData: testData)
 
                 // toEventually로 비동기 Task 완료 대기
                 expect(mockUrlHandler.openCallCount).toEventually(equal(1), timeout: .seconds(5))
@@ -79,12 +83,12 @@ class NotificationHandlerSpecs: QuickSpec {
             }
 
             it("handlePushClickAction이 appOpen일 때 urlHandler.open을 호출하지 않는다") {
-                let testData = mockNotificationData(
+                let testData = mockClickData(
                     clickAction: .appOpen,
                     link: ""
                 )
 
-                handler.handlePushClickAction(notificationData: testData)
+                handler.handlePushClickAction(clickData: testData)
 
                 // 비동기 작업이 실행될 시간을 준 후 호출되지 않음을 확인
                 RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.1))
@@ -92,12 +96,12 @@ class NotificationHandlerSpecs: QuickSpec {
             }
 
             it("handlePushClickAction에서 link가 비어있으면 urlHandler.open을 호출하지 않는다") {
-                let testData = mockNotificationData(
+                let testData = mockClickData(
                     clickAction: .deepLink,
                     link: ""
                 )
 
-                handler.handlePushClickAction(notificationData: testData)
+                handler.handlePushClickAction(clickData: testData)
 
                 // 비동기 작업이 실행될 시간을 준 후 호출되지 않음을 확인
                 RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.1))
@@ -113,7 +117,7 @@ class NotificationHandlerSpecs: QuickSpec {
                 }
 
                 delegateHandler.handlePushClickAction(
-                    notificationData: mockNotificationData(clickAction: .deepLink, link: "myapp://home")
+                    clickData: mockClickData(clickAction: .deepLink, link: "myapp://home")
                 )
 
                 expect(delegate.contexts.count).toEventually(equal(1), timeout: .seconds(5))
@@ -130,15 +134,21 @@ class NotificationHandlerSpecs: QuickSpec {
                 }
 
                 delegateHandler.handlePushClickAction(
-                    notificationData: mockNotificationData(clickAction: .appOpen, link: "")
+                    clickData: mockClickData(clickAction: .appOpen, link: "")
                 )
 
                 RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.1))
                 expect(delegate.contexts.isEmpty).to(beTrue())
             }
 
+            func mockClickData(
+                clickAction: NotificationClickAction = .appOpen,
+                link: String = ""
+            ) -> NotificationClickData {
+                .from(data: mockNotificationData(clickAction: clickAction, link: link), actionIdentifier: nil)!
+            }
+
             func mockNotificationData(
-                imageUrl: String? = nil,
                 clickAction: NotificationClickAction = .appOpen,
                 link: String = ""
             ) -> NotificationData {
@@ -150,7 +160,7 @@ class NotificationHandlerSpecs: QuickSpec {
                     pushMessageExecutionId: 3,
                     pushMessageDeliveryId: 4,
                     showForeground: true,
-                    imageUrl: imageUrl,
+                    imageUrl: nil,
                     clickAction: clickAction,
                     link: link,
                     journeyId: nil,

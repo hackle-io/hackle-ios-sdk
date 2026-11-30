@@ -9,7 +9,7 @@ class MockNotificationManager: NotificationManager {
         onFlush?()
     }
 
-    func onNotificationDataReceived(data: NotificationData, timestamp: Date) {
+    func onNotificationDataReceived(data: NotificationData, clickData: NotificationClickData, timestamp: Date) {
 
     }
 }
