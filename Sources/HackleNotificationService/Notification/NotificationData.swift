@@ -21,6 +21,7 @@ extension NotificationData {
     static let KEY_CATEGORY_ID = "categoryId"
     static let KEY_ITEMS = "items"
     static let KEY_TITLE = "title"
+    static let KEY_CLICK_ACTION = "clickAction"
 
     static func from(data: [AnyHashable: Any]) -> NotificationData? {
         guard let hackle = data[KEY_HACKLE] as? [AnyHashable: Any] else {
@@ -42,13 +43,16 @@ extension NotificationData {
         guard let items = buttons?[KEY_ITEMS] as? [Any] else {
             return []
         }
-        var titles = [String]()
-        for item in items {
-            guard let title = (item as? [AnyHashable: Any])?[KEY_TITLE] as? String else {
-                return []
-            }
-            titles.append(title)
+        return items.compactMap { parseButtonTitle($0) }
+    }
+
+    private static func parseButtonTitle(_ value: Any?) -> String? {
+        guard let item = value as? [AnyHashable: Any],
+              let title = item[KEY_TITLE] as? String,
+              let rawValue = item[KEY_CLICK_ACTION] as? String,
+              NotificationClickAction(rawValue: rawValue) != nil else {
+            return nil
         }
-        return titles
+        return title
     }
 }

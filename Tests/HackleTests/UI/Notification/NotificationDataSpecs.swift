@@ -150,21 +150,37 @@ class NotificationDataSpecs: QuickSpec {
                     expect(result?.buttons.isEmpty) == true
                 }
             }
-            it("keeps index for malformed items") {
+            it("skips only items that are not a dictionary") {
                 let result = NotificationData.from(data: payload(buttons: [
-                    "items": ["x", ["clickAction": "DEEP_LINK", "link": "myapp://b"]]
+                    "items": ["x", ["title": "b", "clickAction": "DEEP_LINK", "link": "myapp://b"]]
                 ]))
 
-                expect(result?.buttons.count) == 2
-                expect(result?.buttons[0].clickAction) == NotificationClickAction.appOpen
-                expect(result?.buttons[1].link) == "myapp://b"
+                expect(result?.buttons.count) == 1
+                expect(result?.buttons[0].link) == "myapp://b"
             }
-            it("treats unknown clickAction as appOpen") {
+            it("skips only items with unknown clickAction") {
                 let result = NotificationData.from(data: payload(buttons: [
-                    "items": [["clickAction": "WEB_URL", "link": "https://a"]]
+                    "items": [
+                        ["title": "a", "clickAction": "DEEP_LINK", "link": "myapp://a"],
+                        ["title": "b", "clickAction": "CLOSE"]
+                    ]
                 ]))
 
-                expect(result?.buttons[0].clickAction) == NotificationClickAction.appOpen
+                expect(result?.clickAction) == NotificationClickAction.deepLink
+                expect(result?.buttons.count) == 1
+                expect(result?.buttons[0].link) == "myapp://a"
+            }
+            it("skips only items with no string clickAction") {
+                let result = NotificationData.from(data: payload(buttons: [
+                    "items": [
+                        ["title": "a", "link": "myapp://a"],
+                        ["title": "b", "clickAction": "DEEP_LINK", "link": "myapp://b"],
+                        ["title": "c", "clickAction": 1]
+                    ]
+                ]))
+
+                expect(result?.buttons.count) == 1
+                expect(result?.buttons[0].link) == "myapp://b"
             }
         }
     }

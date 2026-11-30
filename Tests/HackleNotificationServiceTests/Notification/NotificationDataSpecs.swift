@@ -24,7 +24,7 @@ class NotificationDataSpecs: QuickSpec {
                     "categoryId": "hackle_marketing_push_deny",
                     "items": [
                         ["title": "수신거부", "clickAction": "DEEP_LINK", "link": "myapp://settings/marketing"],
-                        ["title": "열기"]
+                        ["title": "열기", "clickAction": "APP_OPEN"]
                     ]
                 ]
                 let data = NotificationData.from(data: payload(buttons))
@@ -45,7 +45,7 @@ class NotificationDataSpecs: QuickSpec {
             }
 
             it("has no categoryId when categoryId is missing") {
-                let data = NotificationData.from(data: payload(["items": [["title": "a"]]]))
+                let data = NotificationData.from(data: payload(["items": [["title": "a", "clickAction": "APP_OPEN"]]]))
                 expect(data?.categoryId).to(beNil())
             }
 
@@ -59,13 +59,31 @@ class NotificationDataSpecs: QuickSpec {
                 }
             }
 
-            it("drops all titles when any item has no string title") {
+            it("skips only items with unknown clickAction") {
                 let buttons: [String: Any] = [
                     "categoryId": "hackle_a",
-                    "items": [["title": "a"], ["title": 1], "x"]
+                    "items": [["title": "a", "clickAction": "DEEP_LINK"], ["title": "b", "clickAction": "CLOSE"]]
                 ]
                 let data = NotificationData.from(data: payload(buttons))
-                expect(data?.buttonTitles) == []
+                expect(data?.buttonTitles) == ["a"]
+            }
+
+            it("skips only items with no string clickAction") {
+                let buttons: [String: Any] = [
+                    "categoryId": "hackle_a",
+                    "items": [["title": "a"], ["title": "b", "clickAction": "APP_OPEN"], ["title": "c", "clickAction": 1]]
+                ]
+                let data = NotificationData.from(data: payload(buttons))
+                expect(data?.buttonTitles) == ["b"]
+            }
+
+            it("skips only items with no string title or not a dictionary") {
+                let buttons: [String: Any] = [
+                    "categoryId": "hackle_a",
+                    "items": [["clickAction": "APP_OPEN"], ["title": "b", "clickAction": "APP_OPEN"], ["title": 1, "clickAction": "APP_OPEN"], "x"]
+                ]
+                let data = NotificationData.from(data: payload(buttons))
+                expect(data?.buttonTitles) == ["b"]
             }
         }
     }

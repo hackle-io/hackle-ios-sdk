@@ -116,13 +116,19 @@ extension NotificationData {
               let items = buttons[KEY_ITEMS] as? [Any] else {
             return []
         }
-        return items.map { item in
-            let item = item as? [AnyHashable: Any]
-            return NotificationButton(
-                clickAction: NotificationClickAction.from(rawValue: item?[KEY_CLICK_ACTION] as? String),
-                link: item?[KEY_LINK] as? String,
-                type: item?[KEY_TYPE] as? String
-            )
+        return items.compactMap { parseButton($0) }
+    }
+
+    private static func parseButton(_ value: Any?) -> NotificationButton? {
+        guard let item = value as? [AnyHashable: Any],
+              let rawValue = item[KEY_CLICK_ACTION] as? String,
+              let clickAction = NotificationClickAction(rawValue: rawValue) else {
+            return nil
         }
+        return NotificationButton(
+            clickAction: clickAction,
+            link: item[KEY_LINK] as? String,
+            type: item[KEY_TYPE] as? String
+        )
     }
 }
