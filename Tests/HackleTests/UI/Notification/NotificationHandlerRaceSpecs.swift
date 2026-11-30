@@ -18,8 +18,8 @@ class NotificationHandlerRaceSpecs: QuickSpec {
             let total = writerCount * clicksPerWriter
             let sentinel = URL(string: "https://www.hackle.io/sentinel")!
 
-            func data(_ link: String) -> NotificationData {
-                NotificationData(
+            func data(_ link: String) -> NotificationClickData {
+                .from(data: NotificationData(
                     workspaceId: 123,
                     environmentId: 456,
                     pushMessageId: 1,
@@ -35,7 +35,7 @@ class NotificationHandlerRaceSpecs: QuickSpec {
                     journeyNodeId: nil,
                     campaignType: "JOURNEY",
                     debug: true
-                )
+                ), actionIdentifier: nil)!
             }
 
             waitUntil(timeout: .seconds(30)) { done in
@@ -43,7 +43,7 @@ class NotificationHandlerRaceSpecs: QuickSpec {
                 for w in 0..<writerCount {
                     DispatchQueue.global(qos: .utility).async(group: group) {
                         for i in 0..<clicksPerWriter {
-                            handler.handlePushClickAction(notificationData: data("https://www.hackle.io/\(w * clicksPerWriter + i)"))
+                            handler.handlePushClickAction(clickData: data("https://www.hackle.io/\(w * clicksPerWriter + i)"))
                         }
                     }
                 }
@@ -54,7 +54,7 @@ class NotificationHandlerRaceSpecs: QuickSpec {
                 group.notify(queue: .main) {
                     Task { @MainActor in
                         // Every click task enqueued above runs before this sentinel on the MainActor.
-                        handler.handlePushClickAction(notificationData: data(sentinel.absoluteString))
+                        handler.handlePushClickAction(clickData: data(sentinel.absoluteString))
                         let deadline = Date().addingTimeInterval(20)
                         while !installed.openedUrls.contains(sentinel) && Date() < deadline {
                             await Task.yield()

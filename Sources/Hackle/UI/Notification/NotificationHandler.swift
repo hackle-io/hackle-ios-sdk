@@ -34,14 +34,14 @@ class NotificationHandler: @unchecked Sendable {
         }
     }
 
-    func trackPushClickEvent(notificationData: NotificationData, timestamp: Date = Date()) {
+    func trackPushClickEvent(notificationData: NotificationData, clickData: NotificationClickData, timestamp: Date = Date()) {
         Log.info("track push click event")
-        receiver.onNotificationDataReceived(data: notificationData, timestamp: timestamp)
+        receiver.onNotificationDataReceived(data: notificationData, clickData: clickData, timestamp: timestamp)
     }
 
-    func handlePushClickAction(notificationData: NotificationData) {
-        Log.info("handle push click action: \(notificationData.actionType.rawValue)")
-        trampoline(data: notificationData)
+    func handlePushClickAction(clickData: NotificationClickData) {
+        Log.info("handle push click action: \(clickData.actionType.rawValue)")
+        trampoline(clickData: clickData)
     }
 
     func handlePushImage(notificationData: NotificationData, completion: @escaping (UNNotificationAttachment?) -> Void) {
@@ -63,12 +63,12 @@ class NotificationHandler: @unchecked Sendable {
 }
 
 extension NotificationHandler {
-    private func trampoline(data: NotificationData) {
-        switch (data.clickAction) {
+    private func trampoline(clickData: NotificationClickData) {
+        switch (clickData.clickAction) {
         case .appOpen:
             break;
         case .deepLink:
-            guard let link = data.link,
+            guard let link = clickData.link,
                   !link.isEmpty else {
                 Log.info("Landing url is empty.")
                 return
