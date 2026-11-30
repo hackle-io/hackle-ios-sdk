@@ -55,17 +55,18 @@ extension Hackle {
         response: UNNotificationResponse,
         handleAction: Bool = true
     ) -> HackleNotification? {
-        guard let notificationData = NotificationData.from(data: response.notification.request.content.userInfo) else {
+        guard let notificationData = NotificationData.from(data: response.notification.request.content.userInfo),
+              let clickData = NotificationClickData.from(data: notificationData, actionIdentifier: response.actionIdentifier) else {
             return nil
         }
-        
-        NotificationHandler.shared.trackPushClickEvent(notificationData: notificationData)
+
+        NotificationHandler.shared.trackPushClickEvent(notificationData: notificationData, clickData: clickData)
 
         if handleAction {
-            NotificationHandler.shared.handlePushClickAction(notificationData: notificationData)
+            NotificationHandler.shared.handlePushClickAction(clickData: clickData)
         }
         
-        return notificationData
+        return clickData
     }
     
     /// Handles rich notifications with media attachments.
