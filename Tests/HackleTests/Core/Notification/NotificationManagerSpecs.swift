@@ -41,26 +41,24 @@ class NotificationManagerSpec: QuickSpec {
             every(userManager.hackleUserMock).returns(hackleUser)
 
             let timestamp = Date()
-            manager.onNotificationDataReceived(
-                data: NotificationData(
-                    workspaceId: 123,
-                    environmentId: 456,
-                    pushMessageId: 1,
-                    pushMessageKey: 2,
-                    pushMessageExecutionId: 3,
-                    pushMessageDeliveryId: 4,
-                    showForeground: true,
-                    imageUrl: "https://foo.com/bar.png",
-                    clickAction: .deepLink,
-                    link: "foo://bar",
-                    journeyId: nil,
-                    journeyKey: nil,
-                    journeyNodeId: nil,
-                    campaignType: nil,
-                    debug: true
-                ),
-                timestamp: timestamp
+            let data = NotificationData(
+                workspaceId: 123,
+                environmentId: 456,
+                pushMessageId: 1,
+                pushMessageKey: 2,
+                pushMessageExecutionId: 3,
+                pushMessageDeliveryId: 4,
+                showForeground: true,
+                imageUrl: "https://foo.com/bar.png",
+                clickAction: .deepLink,
+                link: "foo://bar",
+                journeyId: nil,
+                journeyKey: nil,
+                journeyNodeId: nil,
+                campaignType: nil,
+                debug: true
             )
+            manager.onNotificationDataReceived(data: data, clickData: .from(data: data, actionIdentifier: nil)!, timestamp: timestamp)
 
             dispatchQueue.sync {
                 expect(core.tracked.count) == 1
@@ -107,7 +105,7 @@ class NotificationManagerSpec: QuickSpec {
                 campaignType: "JOURNEY",
                 debug: true
             )
-            manager.onNotificationDataReceived(data: matchData, timestamp: timestamp)
+            manager.onNotificationDataReceived(data: matchData, clickData: .from(data: matchData, actionIdentifier: nil)!, timestamp: timestamp)
 
             let diffWorkspaceData = NotificationData(
                 workspaceId: 111,
@@ -126,7 +124,7 @@ class NotificationManagerSpec: QuickSpec {
                 campaignType: "PUSH_MESSAGE",
                 debug: true
             )
-            manager.onNotificationDataReceived(data: diffWorkspaceData, timestamp: Date())
+            manager.onNotificationDataReceived(data: diffWorkspaceData, clickData: .from(data: diffWorkspaceData, actionIdentifier: nil)!, timestamp: Date())
 
             let diffEnvironmentData = NotificationData(
                 workspaceId: 123,
@@ -145,7 +143,7 @@ class NotificationManagerSpec: QuickSpec {
                 campaignType: "JOURNEY",
                 debug: true
             )
-            manager.onNotificationDataReceived(data: diffEnvironmentData, timestamp: Date())
+            manager.onNotificationDataReceived(data: diffEnvironmentData, clickData: .from(data: diffEnvironmentData, actionIdentifier: nil)!, timestamp: Date())
 
             let diffBothData = NotificationData(
                 workspaceId: 111,
@@ -164,7 +162,7 @@ class NotificationManagerSpec: QuickSpec {
                 campaignType: "JOURNEY",
                 debug: true
             )
-            manager.onNotificationDataReceived(data: diffBothData, timestamp: Date())
+            manager.onNotificationDataReceived(data: diffBothData, clickData: .from(data: diffBothData, actionIdentifier: nil)!, timestamp: Date())
 
             dispatchQueue.sync {
                 expect(core.tracked.count) == 1
@@ -202,26 +200,24 @@ class NotificationManagerSpec: QuickSpec {
                 .build()
             every(userManager.hackleUserMock).returns(hackleUser)
 
-            manager.onNotificationDataReceived(
-                data: NotificationData(
-                    workspaceId: 123,
-                    environmentId: 456,
-                    pushMessageId: 1,
-                    pushMessageKey: 2,
-                    pushMessageExecutionId: 3,
-                    pushMessageDeliveryId: 4,
-                    showForeground: true,
-                    imageUrl: nil,
-                    clickAction: .appOpen,
-                    link: "",
-                    journeyId: nil,
-                    journeyKey: nil,
-                    journeyNodeId: nil,
-                    campaignType: "JOURNEY",
-                    debug: true
-                ),
-                timestamp: Date()
+            let data = NotificationData(
+                workspaceId: 123,
+                environmentId: 456,
+                pushMessageId: 1,
+                pushMessageKey: 2,
+                pushMessageExecutionId: 3,
+                pushMessageDeliveryId: 4,
+                showForeground: true,
+                imageUrl: nil,
+                clickAction: .appOpen,
+                link: "",
+                journeyId: nil,
+                journeyKey: nil,
+                journeyNodeId: nil,
+                campaignType: "JOURNEY",
+                debug: true
             )
+            manager.onNotificationDataReceived(data: data, clickData: .from(data: data, actionIdentifier: nil)!, timestamp: Date())
 
             dispatchQueue.sync {
                 expect(core.tracked.count) == 0
@@ -458,28 +454,25 @@ class NotificationManagerSpec: QuickSpec {
                 .build()
             every(userManager.hackleUserMock).returns(hackleUser)
 
-            manager.onNotificationDataReceived(
-                data: NotificationData(
-                    workspaceId: 123,
-                    environmentId: 456,
-                    pushMessageId: 1,
-                    pushMessageKey: 2,
-                    pushMessageExecutionId: 3,
-                    pushMessageDeliveryId: 4,
-                    showForeground: true,
-                    imageUrl: nil,
-                    clickAction: .deepLink,
-                    link: "myapp://settings/marketing",
-                    journeyId: nil,
-                    journeyKey: nil,
-                    journeyNodeId: nil,
-                    campaignType: "PUSH_MESSAGE",
-                    clickArea: .button,
-                    buttonType: "UNSUBSCRIBE",
-                    debug: true
-                ),
-                timestamp: Date()
+            let data = NotificationData(
+                workspaceId: 123,
+                environmentId: 456,
+                pushMessageId: 1,
+                pushMessageKey: 2,
+                pushMessageExecutionId: 3,
+                pushMessageDeliveryId: 4,
+                showForeground: true,
+                imageUrl: nil,
+                clickAction: .deepLink,
+                link: "myapp://settings/marketing",
+                journeyId: nil,
+                journeyKey: nil,
+                journeyNodeId: nil,
+                campaignType: "PUSH_MESSAGE",
+                buttons: [NotificationButton(clickAction: .deepLink, link: "myapp://settings/marketing", type: "UNSUBSCRIBE")],
+                debug: true
             )
+            manager.onNotificationDataReceived(data: data, clickData: .from(data: data, actionIdentifier: "hackle_action_0")!, timestamp: Date())
 
             dispatchQueue.sync {
                 expect(core.tracked.count) == 0
@@ -507,46 +500,42 @@ class NotificationManagerSpec: QuickSpec {
             every(userManager.hackleUserMock).returns(hackleUser)
 
             let timeStamp = Date()
-            manager.onNotificationDataReceived(
-                data: NotificationData(
-                    workspaceId: 123,
-                    environmentId: 456,
-                    pushMessageId: nil,
-                    pushMessageKey: nil,
-                    pushMessageExecutionId: nil,
-                    pushMessageDeliveryId: nil,
-                    showForeground: true,
-                    imageUrl: nil,
-                    clickAction: .appOpen,
-                    link: nil,
-                    journeyId: nil,
-                    journeyKey: nil,
-                    journeyNodeId: nil,
-                    campaignType: nil,
-                    debug: true
-                ),
-                timestamp: timeStamp
+            let data = NotificationData(
+                workspaceId: 123,
+                environmentId: 456,
+                pushMessageId: nil,
+                pushMessageKey: nil,
+                pushMessageExecutionId: nil,
+                pushMessageDeliveryId: nil,
+                showForeground: true,
+                imageUrl: nil,
+                clickAction: .appOpen,
+                link: nil,
+                journeyId: nil,
+                journeyKey: nil,
+                journeyNodeId: nil,
+                campaignType: nil,
+                debug: true
             )
-            manager.onNotificationDataReceived(
-                data: NotificationData(
-                    workspaceId: 123,
-                    environmentId: 456,
-                    pushMessageId: 2222,
-                    pushMessageKey: 3333,
-                    pushMessageExecutionId: 4444,
-                    pushMessageDeliveryId: 5555,
-                    showForeground: true,
-                    imageUrl: "https://foo",
-                    clickAction: .appOpen,
-                    link: "https://foo",
-                    journeyId: 6666,
-                    journeyKey: 7777,
-                    journeyNodeId: 8888,
-                    campaignType: "PUSH_MESSAGE",
-                    debug: false
-                ),
-                timestamp: timeStamp
+            manager.onNotificationDataReceived(data: data, clickData: .from(data: data, actionIdentifier: nil)!, timestamp: timeStamp)
+            let data2 = NotificationData(
+                workspaceId: 123,
+                environmentId: 456,
+                pushMessageId: 2222,
+                pushMessageKey: 3333,
+                pushMessageExecutionId: 4444,
+                pushMessageDeliveryId: 5555,
+                showForeground: true,
+                imageUrl: "https://foo",
+                clickAction: .appOpen,
+                link: "https://foo",
+                journeyId: 6666,
+                journeyKey: 7777,
+                journeyNodeId: 8888,
+                campaignType: "PUSH_MESSAGE",
+                debug: false
             )
+            manager.onNotificationDataReceived(data: data2, clickData: .from(data: data2, actionIdentifier: nil)!, timestamp: timeStamp)
             
             
 
@@ -586,6 +575,124 @@ class NotificationManagerSpec: QuickSpec {
                 expect(entity2.workspaceId) == 123
                 expect(entity2.environmentId) == 456
                 expect(entity2.timestamp.timeIntervalSince1970) == timeStamp.timeIntervalSince1970
+            }
+        }
+
+        describe("push click event") {
+            func manager() -> DefaultNotificationManager {
+                every(workspaceManager.metadataMock)
+                    .returns(WorkspaceMetadata(id: 123, environmentId: 456))
+                every(userManager.hackleUserMock).returns(HackleUser.builder().identifier(.id, "user").build())
+                return DefaultNotificationManager(
+                    core: core,
+                    coreQueue: dispatchQueue,
+                    workspaceManager: workspaceManager,
+                    userManager: userManager,
+                    repository: repository
+                )
+            }
+
+            func notificationData(clickAction: NotificationClickAction) -> NotificationData {
+                NotificationData(
+                    workspaceId: 123,
+                    environmentId: 456,
+                    pushMessageId: 1,
+                    pushMessageKey: 2,
+                    pushMessageExecutionId: 3,
+                    pushMessageDeliveryId: 4,
+                    showForeground: true,
+                    imageUrl: "foo://bar/image",
+                    clickAction: clickAction,
+                    link: "foo://bar",
+                    journeyId: 5,
+                    journeyKey: 6,
+                    journeyNodeId: 7,
+                    campaignType: "JOURNEY",
+                    buttons: [
+                        NotificationButton(clickAction: .deepLink, link: "myapp://settings/marketing", type: "UNSUBSCRIBE"),
+                        NotificationButton(clickAction: .appOpen, link: "myapp://ignored", type: nil)
+                    ],
+                    debug: true
+                )
+            }
+
+            func trackedClickEvent(clickAction: NotificationClickAction, actionIdentifier: String?) -> Event {
+                let data = notificationData(clickAction: clickAction)
+                manager().onNotificationDataReceived(
+                    data: data,
+                    clickData: .from(data: data, actionIdentifier: actionIdentifier)!,
+                    timestamp: Date()
+                )
+                expect(core.tracked.count) == 1
+                let event = core.tracked[0].0
+                expect(event.key) == "$push_click"
+                expect(event.properties?["push_message_id"].asIntOrNil()) == 1
+                expect(event.properties?["push_message_key"].asIntOrNil()) == 2
+                expect(event.properties?["push_message_execution_id"].asIntOrNil()) == 3
+                expect(event.properties?["push_message_delivery_id"].asIntOrNil()) == 4
+                expect(event.properties?["journey_id"].asIntOrNil()) == 5
+                expect(event.properties?["journey_key"].asIntOrNil()) == 6
+                expect(event.properties?["journey_node_id"].asIntOrNil()) == 7
+                expect(event.properties?["campaign_type"] as? String) == "JOURNEY"
+                expect(event.properties?["debug"] as? Bool) == true
+                return event
+            }
+
+            it("message click with deep link") {
+                let event = trackedClickEvent(clickAction: .deepLink, actionIdentifier: nil)
+                expect(event.properties?["push_message_click_area"] as? String) == "MESSAGE"
+                expect(event.properties?["push_message_click_action"] as? String) == "DEEP_LINK"
+                expect(event.properties?["push_message_click_value"] as? String) == "foo://bar"
+                expect(event.properties?["push_message_button_type"]).to(beNil())
+            }
+
+            it("message click with app open") {
+                let event = trackedClickEvent(clickAction: .appOpen, actionIdentifier: nil)
+                expect(event.properties?["push_message_click_area"] as? String) == "MESSAGE"
+                expect(event.properties?["push_message_click_action"] as? String) == "APP_OPEN"
+                expect(event.properties?["push_message_click_value"]).to(beNil())
+                expect(event.properties?["push_message_button_type"]).to(beNil())
+            }
+
+            it("button click with deep link") {
+                let event = trackedClickEvent(clickAction: .appOpen, actionIdentifier: "hackle_action_0")
+                expect(event.properties?["push_message_click_area"] as? String) == "BUTTON"
+                expect(event.properties?["push_message_click_action"] as? String) == "DEEP_LINK"
+                expect(event.properties?["push_message_click_value"] as? String) == "myapp://settings/marketing"
+                expect(event.properties?["push_message_button_type"] as? String) == "UNSUBSCRIBE"
+            }
+
+            it("button click with app open") {
+                let event = trackedClickEvent(clickAction: .deepLink, actionIdentifier: "hackle_action_1")
+                expect(event.properties?["push_message_click_area"] as? String) == "BUTTON"
+                expect(event.properties?["push_message_click_action"] as? String) == "APP_OPEN"
+                expect(event.properties?["push_message_click_value"]).to(beNil())
+                expect(event.properties?["push_message_button_type"]).to(beNil())
+            }
+
+            it("flush saved button click with click properties") {
+                let manager = manager()
+                let data = notificationData(clickAction: .appOpen)
+                repository.save(data: data, clickData: .from(data: data, actionIdentifier: "hackle_action_0")!, timestamp: Date())
+
+                manager.flush()
+
+                dispatchQueue.sync {
+                    expect(core.tracked.count) == 1
+                    let event = core.tracked[0].0
+                    expect(event.key) == "$push_click"
+                    expect(event.properties?["push_message_id"].asIntOrNil()) == 1
+                    expect(event.properties?["push_message_key"].asIntOrNil()) == 2
+                    expect(event.properties?["push_message_execution_id"].asIntOrNil()) == 3
+                    expect(event.properties?["push_message_delivery_id"].asIntOrNil()) == 4
+                    expect(event.properties?["journey_id"].asIntOrNil()) == 5
+                    expect(event.properties?["campaign_type"] as? String) == "JOURNEY"
+                    expect(event.properties?["debug"] as? Bool) == true
+                    expect(event.properties?["push_message_click_area"] as? String) == "BUTTON"
+                    expect(event.properties?["push_message_click_action"] as? String) == "DEEP_LINK"
+                    expect(event.properties?["push_message_click_value"] as? String) == "myapp://settings/marketing"
+                    expect(event.properties?["push_message_button_type"] as? String) == "UNSUBSCRIBE"
+                }
             }
         }
     }

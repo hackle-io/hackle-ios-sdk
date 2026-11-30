@@ -2,7 +2,6 @@ import Foundation
 import Quick
 import Nimble
 import MockingKit
-import UserNotifications
 @testable import Hackle
 
 class NotificationDataSpecs: QuickSpec {
@@ -35,8 +34,6 @@ class NotificationDataSpecs: QuickSpec {
             expect(result?.imageUrl) == "https://foo.bar"
             expect(result?.clickAction) == NotificationClickAction.deepLink
             expect(result?.link) == "app://main"
-            expect(result?.actionType) == HackleNotificationClickActionType.link
-            expect(result?.link) == "app://main"
         }
         it("from dictionary with invalid hackle key value") {
             expect(NotificationData.from(data: [:])).to(beNil())
@@ -65,8 +62,6 @@ class NotificationDataSpecs: QuickSpec {
             expect(result?.debug) == false
             expect(result?.imageUrl).to(beNil())
             expect(result?.clickAction) == NotificationClickAction.appOpen
-            expect(result?.link).to(beNil())
-            expect(result?.actionType) == HackleNotificationClickActionType.appOpen
             expect(result?.link).to(beNil())
         }
         it("from dictionary without workspace id") {
@@ -137,6 +132,12 @@ class NotificationDataSpecs: QuickSpec {
                 expect(result?.buttons[1].clickAction) == NotificationClickAction.appOpen
                 expect(result?.buttons[1].type).to(beNil())
             }
+            it("keeps the body action and link") {
+                let result = NotificationData.from(data: payload(buttons: makeButtons()))
+
+                expect(result?.clickAction) == NotificationClickAction.deepLink
+                expect(result?.link) == "myapp://home"
+            }
             it("has no buttons") {
                 let payloads: [[String: Any]] = [
                     payload(buttons: nil),
@@ -164,57 +165,6 @@ class NotificationDataSpecs: QuickSpec {
                 ]))
 
                 expect(result?.buttons[0].clickAction) == NotificationClickAction.appOpen
-            }
-        }
-
-        describe("from with actionIdentifier") {
-            it("applies the tapped button action") {
-                let result = NotificationData.from(data: payload(buttons: makeButtons()), actionIdentifier: "hackle_action_0")!
-
-                expect(result.clickAction) == NotificationClickAction.deepLink
-                expect(result.actionType) == HackleNotificationClickActionType.link
-                expect(result.link) == "myapp://settings/marketing"
-                expect(result.pushMessageId) == 10
-                expect(result.buttons.count) == 2
-                expect(result.clickArea) == NotificationClickArea.button
-                expect(result.buttonType) == "UNSUBSCRIBE"
-
-                let event = result.toTrackEvent()
-                expect(event.properties?["push_message_click_area"] as? String) == "BUTTON"
-                expect(event.properties?["push_message_click_action"] as? String) == "DEEP_LINK"
-                expect(event.properties?["push_message_click_value"] as? String) == "myapp://settings/marketing"
-                expect(event.properties?["push_message_button_type"] as? String) == "UNSUBSCRIBE"
-            }
-            it("applies an APP_OPEN button") {
-                let result = NotificationData.from(data: payload(buttons: makeButtons()), actionIdentifier: "hackle_action_1")!
-
-                expect(result.actionType) == HackleNotificationClickActionType.appOpen
-                expect(result.link).to(beNil())
-                expect(result.clickArea) == NotificationClickArea.button
-                expect(result.buttonType).to(beNil())
-            }
-            it("keeps the body action for the default identifier") {
-                let result = NotificationData.from(data: payload(buttons: makeButtons()), actionIdentifier: UNNotificationDefaultActionIdentifier)!
-
-                expect(result.link) == "myapp://home"
-                expect(result.clickArea) == NotificationClickArea.message
-                expect(result.buttonType).to(beNil())
-            }
-            it("falls back to the body action for other identifiers") {
-                let identifiers = [
-                    "hackle_action_2",
-                    "hackle_action_-1",
-                    "hackle_action_x",
-                    "hackle_action_",
-                    "other_action",
-                    UNNotificationDismissActionIdentifier
-                ]
-
-                for identifier in identifiers {
-                    let result = NotificationData.from(data: payload(buttons: makeButtons()), actionIdentifier: identifier)!
-                    expect(result.link) == "myapp://home"
-                    expect(result.clickArea) == NotificationClickArea.message
-                }
             }
         }
     }

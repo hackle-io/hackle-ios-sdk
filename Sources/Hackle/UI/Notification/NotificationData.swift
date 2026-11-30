@@ -1,7 +1,7 @@
 import Foundation
 import UserNotifications
 
-final class NotificationData: HackleNotification, Sendable {
+final class NotificationData: Sendable {
     let workspaceId: Int64
     let environmentId: Int64
     
@@ -13,38 +13,15 @@ final class NotificationData: HackleNotification, Sendable {
     let showForeground: Bool
     let imageUrl: String?
     let clickAction: NotificationClickAction
+    let link: String?
 
     let journeyId: Int64?
     let journeyKey: Int64?
     let journeyNodeId: Int64?
     
     let campaignType: String?
-    
-    var actionType: HackleNotificationClickActionType {
-        switch clickAction {
-        case .appOpen:
-            return .appOpen
-        case .deepLink:
-            return .link
-        }
-    }
-
-    var link: String? {
-        get {
-            switch clickAction {
-            case .appOpen:
-                return nil
-            case .deepLink:
-                return _link
-            }
-        }
-    }
-    
-    private let _link: String?
 
     let buttons: [NotificationButton]
-    let clickArea: NotificationClickArea
-    let buttonType: String?
     let debug: Bool
     
     init(
@@ -63,8 +40,6 @@ final class NotificationData: HackleNotification, Sendable {
         journeyNodeId: Int64?,
         campaignType: String?,
         buttons: [NotificationButton] = [],
-        clickArea: NotificationClickArea = .message,
-        buttonType: String? = nil,
         debug: Bool
     ) {
         self.workspaceId = workspaceId
@@ -76,14 +51,12 @@ final class NotificationData: HackleNotification, Sendable {
         self.showForeground = showForeground
         self.imageUrl = imageUrl
         self.clickAction = clickAction
-        self._link = link
+        self.link = link
         self.journeyId = journeyId
         self.journeyKey = journeyKey
         self.journeyNodeId = journeyNodeId
         self.campaignType = campaignType
         self.buttons = buttons
-        self.clickArea = clickArea
-        self.buttonType = buttonType
         self.debug = debug
     }
 }
@@ -108,28 +81,10 @@ extension NotificationData {
     static let KEY_ITEMS = "items"
     static let KEY_TYPE = "type"
     static let KEY_DEBUG = "debug"
-    static let ACTION_IDENTIFIER_PREFIX = "hackle_action_"
     
-    static func from(data: [AnyHashable: Any], actionIdentifier: String? = nil) -> NotificationData? {
+    static func from(data: [AnyHashable: Any]) -> NotificationData? {
         guard let hackle = data[KEY_HACKLE] as? [AnyHashable: Any] else {
             return nil
-        }
-
-        let buttons = parseButtons(hackle[KEY_BUTTONS])
-        let clickAction: NotificationClickAction
-        let link: String?
-        let clickArea: NotificationClickArea
-        let buttonType: String?
-        if let button = clickedButton(buttons: buttons, actionIdentifier: actionIdentifier) {
-            clickAction = button.clickAction
-            link = button.link
-            clickArea = .button
-            buttonType = button.type
-        } else {
-            clickAction = NotificationClickAction.from(rawValue: hackle[KEY_CLICK_ACTION] as? String)
-            link = hackle[KEY_LINK] as? String
-            clickArea = .message
-            buttonType = nil
         }
 
         do {
@@ -142,15 +97,13 @@ extension NotificationData {
                 pushMessageDeliveryId: hackle[KEY_PUSH_MESSAGE_DELIVERY_ID].asIntOrNil(),
                 showForeground: hackle[KEY_SHOW_FOREGROUND] as? Bool ?? false,
                 imageUrl: hackle[KEY_IMAGE_URL] as? String,
-                clickAction: clickAction,
-                link: link,
+                clickAction: NotificationClickAction.from(rawValue: hackle[KEY_CLICK_ACTION] as? String),
+                link: hackle[KEY_LINK] as? String,
                 journeyId: hackle[KEY_JOURNEY_ID].asIntOrNil(),
                 journeyKey: hackle[KEY_JOURNEY_KEY].asIntOrNil(),
                 journeyNodeId: hackle[KEY_JOURNEY_NODE_ID].asIntOrNil(),
                 campaignType: hackle[KEY_CAMPAIGN_TYPE] as? String,
-                buttons: buttons,
-                clickArea: clickArea,
-                buttonType: buttonType,
+                buttons: parseButtons(hackle[KEY_BUTTONS]),
                 debug: hackle[KEY_DEBUG] as? Bool ?? false
             )
         } catch {
@@ -171,15 +124,5 @@ extension NotificationData {
                 type: item?[KEY_TYPE] as? String
             )
         }
-    }
-
-    private static func clickedButton(buttons: [NotificationButton], actionIdentifier: String?) -> NotificationButton? {
-        guard let actionIdentifier,
-              actionIdentifier.hasPrefix(ACTION_IDENTIFIER_PREFIX),
-              let index = Int(actionIdentifier.dropFirst(ACTION_IDENTIFIER_PREFIX.count)),
-              buttons.indices.contains(index) else {
-            return nil
-        }
-        return buttons[index]
     }
 }

@@ -8,7 +8,7 @@ final class NotificationHandlerPendingUrlTests: XCTestCase {
     @MainActor
     func testLinkBeforeInitializationIsNotHeldByDefault() async throws {
         let sut = Sut()
-        sut.notificationHandler.handlePushClickAction(notificationData: notificationData())
+        sut.notificationHandler.handlePushClickAction(clickData: clickData())
         try await Task.sleep(nanoseconds: 100_000_000)
         XCTAssertNil(sut.storage.pendingUrl)
 
@@ -23,7 +23,7 @@ final class NotificationHandlerPendingUrlTests: XCTestCase {
         let installed = MockUrlHandler()
         sut.initialize(HackleUrlDispatcher(defaultHandler: installed))
 
-        sut.notificationHandler.handlePushClickAction(notificationData: notificationData())
+        sut.notificationHandler.handlePushClickAction(clickData: clickData())
         try await waitUntil { installed.openCallCount == 1 }
         XCTAssertEqual(installed.openedUrls, [url])
         XCTAssertEqual(installed.channels, [.push])
@@ -36,7 +36,7 @@ final class NotificationHandlerPendingUrlTests: XCTestCase {
         let installed = MockUrlHandler()
         sut.initialize(HackleUrlDispatcher(defaultHandler: installed))
 
-        sut.notificationHandler.handlePushClickAction(notificationData: notificationData(link: "example.com"))
+        sut.notificationHandler.handlePushClickAction(clickData: clickData(link: "example.com"))
         try await Task.sleep(nanoseconds: 100_000_000)
         XCTAssertEqual(installed.openCallCount, 0)
         XCTAssertNil(sut.storage.pendingUrl)
@@ -64,12 +64,12 @@ final class NotificationHandlerPendingUrlTests: XCTestCase {
         XCTAssertTrue(condition())
     }
 
-    private func notificationData(link: String? = nil) -> NotificationData {
+    private func clickData(link: String? = nil) -> NotificationClickData {
         Self.data(link: link ?? url.absoluteString)
     }
 
-    fileprivate static func data(link: String) -> NotificationData {
-        NotificationData(
+    fileprivate static func data(link: String) -> NotificationClickData {
+        .from(data: NotificationData(
             workspaceId: 123,
             environmentId: 456,
             pushMessageId: 1,
@@ -85,6 +85,6 @@ final class NotificationHandlerPendingUrlTests: XCTestCase {
             journeyNodeId: nil,
             campaignType: "JOURNEY",
             debug: true
-        )
+        ), actionIdentifier: nil)!
     }
 }

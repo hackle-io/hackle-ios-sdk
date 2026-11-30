@@ -2,7 +2,7 @@ import Foundation
 
 protocol NotificationRepository {
     func count(workspaceId: Int64, environmentId: Int64) -> Int
-    func save(data: NotificationData, timestamp: Date)
+    func save(data: NotificationData, clickData: NotificationClickData, timestamp: Date)
     func getEntities(workspaceId: Int64, environmentId: Int64, limit: Int?) -> [NotificationHistoryEntity]
     func delete(entities: [NotificationHistoryEntity])
 }
@@ -29,7 +29,7 @@ class DefaultNotificationRepository: NotificationRepository {
         }
     }
     
-    func save(data: NotificationData, timestamp: Date) {
+    func save(data: NotificationData, clickData: NotificationClickData, timestamp: Date) {
         do {
             let query =
                 "INSERT INTO \(NotificationHistoryEntity.TABLE_NAME) (" +
@@ -65,10 +65,10 @@ class DefaultNotificationRepository: NotificationRepository {
                         try statement.bindInt(index: 9, value: data.journeyKey)
                         try statement.bindInt(index: 10, value: data.journeyNodeId)
                         try statement.bindString(index: 11, value: data.campaignType)
-                        try statement.bindString(index: 12, value: data.clickArea.rawValue)
-                        try statement.bindString(index: 13, value: data.clickAction.rawValue)
-                        try statement.bindString(index: 14, value: data.link)
-                        try statement.bindString(index: 15, value: data.buttonType)
+                        try statement.bindString(index: 12, value: clickData.clickArea.rawValue)
+                        try statement.bindString(index: 13, value: clickData.clickAction.rawValue)
+                        try statement.bindString(index: 14, value: clickData.link)
+                        try statement.bindString(index: 15, value: clickData.buttonType)
                         try statement.bindBool(index: 16, value: data.debug)
                         try statement.execute()
                     }
