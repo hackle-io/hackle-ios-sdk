@@ -11,26 +11,24 @@ class MockNotificationRepository: DefaultNotificationRepository {
 
     func putAll(entities: [NotificationHistoryEntity]) {
         entities.forEach { entity in
-            save(
-                data: NotificationData(
-                    workspaceId: entity.workspaceId,
-                    environmentId: entity.environmentId,
-                    pushMessageId: entity.pushMessageId,
-                    pushMessageKey: entity.pushMessageKey,
-                    pushMessageExecutionId: entity.pushMessageExecutionId,
-                    pushMessageDeliveryId: entity.pushMessageDeliveryId,
-                    showForeground: true,
-                    imageUrl: nil,
-                    clickAction: .appOpen,
-                    link: nil,
-                    journeyId: entity.journeyId,
-                    journeyKey: entity.journeyKey,
-                    journeyNodeId: entity.journeyNodeId,
-                    campaignType: entity.campaignType,
-                    debug: entity.debug
-                ),
-                timestamp: entity.timestamp
+            let data = NotificationData(
+                workspaceId: entity.workspaceId,
+                environmentId: entity.environmentId,
+                pushMessageId: entity.pushMessageId,
+                pushMessageKey: entity.pushMessageKey,
+                pushMessageExecutionId: entity.pushMessageExecutionId,
+                pushMessageDeliveryId: entity.pushMessageDeliveryId,
+                showForeground: true,
+                imageUrl: nil,
+                clickAction: .appOpen,
+                link: nil,
+                journeyId: entity.journeyId,
+                journeyKey: entity.journeyKey,
+                journeyNodeId: entity.journeyNodeId,
+                campaignType: entity.campaignType,
+                debug: entity.debug
             )
+            save(data: data, clickData: .from(data: data, actionIdentifier: nil)!, timestamp: entity.timestamp)
         }
     }
     
