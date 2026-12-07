@@ -36,6 +36,11 @@ class DefaultHackleInvocator: NSObject, HackleInvocator {
     private func response(string: String) -> InvocationResponse<Any> {
         do {
             let request = try InvocationRequest.parse(string: string)
+            FunctionCallMetrics.record(
+                "HackleInvocator",
+                request.command.rawValue,
+                deprecated: request.command == .setUserProperty
+            )
             return processor.process(request: request)
         } catch {
             Log.error("Failed to parse Invocation: \(String(describing: error))")

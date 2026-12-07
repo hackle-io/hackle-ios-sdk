@@ -25,6 +25,7 @@ import Foundation
     ///   - sdkKey: Your Hackle SDK key
     ///   - config: SDK configuration options. Defaults to ``HackleConfig/DEFAULT``
     @objc public static func initialize(sdkKey: String, config: HackleConfig = HackleConfig.DEFAULT) {
+        FunctionCallMetrics.record("Hackle", "initialize(sdkKey,config)")
         initialize(sdkKey: sdkKey, user: nil, config: config, completion: {})
     }
 
@@ -35,6 +36,7 @@ import Foundation
     ///   - config: SDK configuration options. Defaults to ``HackleConfig/DEFAULT``
     ///   - completion: Completion handler called when initialization is complete
     @preconcurrency @objc public static func initialize(sdkKey: String, config: HackleConfig = HackleConfig.DEFAULT, completion: @escaping @Sendable () -> ()) {
+        FunctionCallMetrics.record("Hackle", "initialize(sdkKey,config)")
         initialize(sdkKey: sdkKey, user: nil, config: config, completion: completion)
     }
 
@@ -45,6 +47,7 @@ import Foundation
     ///   - user: Initial user to set for the SDK. Can be nil
     ///   - config: SDK configuration options. Defaults to ``HackleConfig/DEFAULT``
     @objc public static func initialize(sdkKey: String, user: User?, config: HackleConfig = HackleConfig.DEFAULT) {
+        FunctionCallMetrics.record("Hackle", "initialize(sdkKey,user,config)")
         initialize(sdkKey: sdkKey, user: user, config: config, completion: {})
     }
 
@@ -56,6 +59,7 @@ import Foundation
     ///   - config: SDK configuration options. Defaults to ``HackleConfig/DEFAULT``
     ///   - completion: Completion handler called when initialization is complete
     @preconcurrency @objc public static func initialize(sdkKey: String, user: User?, config: HackleConfig = HackleConfig.DEFAULT, completion: @escaping @Sendable () -> ()) {
+        FunctionCallMetrics.record("Hackle", "initialize(sdkKey,user,config)")
         lock.write {
             if container.app != nil {
                 readyToUse(completion: completion)
@@ -103,6 +107,7 @@ extension Hackle {
     ///
     /// - Parameter sdkKey: Your Hackle SDK key
     public static func initialize(sdkKey: String) async {
+        FunctionCallMetrics.record("Hackle", "initialize(sdkKey)", async: true)
         await withCheckedContinuation { continuation in
             initialize(sdkKey: sdkKey, user: nil, config: HackleConfig.DEFAULT) {
                 continuation.resume()
@@ -117,6 +122,7 @@ extension Hackle {
     ///   - user: Initial user to set for the SDK. Can be nil
     ///   - config: SDK configuration options. Defaults to ``HackleConfig/DEFAULT``
     public static func initialize(sdkKey: String, user: User?) async {
+        FunctionCallMetrics.record("Hackle", "initialize(sdkKey,user)", async: true)
         await withCheckedContinuation { continuation in
             initialize(sdkKey: sdkKey, user: user, config: HackleConfig.DEFAULT) {
                 continuation.resume()
@@ -131,6 +137,7 @@ extension Hackle {
     ///   - user: Initial user to set for the SDK. Can be nil
     ///   - config: SDK configuration options. Defaults to ``HackleConfig/DEFAULT``
     public static func initialize(sdkKey: String, config: HackleConfig) async {
+        FunctionCallMetrics.record("Hackle", "initialize(sdkKey,config)", async: true)
         await withCheckedContinuation { continuation in
             initialize(sdkKey: sdkKey, user: nil, config: config) {
                 continuation.resume()
@@ -145,6 +152,7 @@ extension Hackle {
     ///   - user: Initial user to set for the SDK. Can be nil
     ///   - config: SDK configuration options. Defaults to ``HackleConfig/DEFAULT``
     public static func initialize(sdkKey: String, user: User?, config: HackleConfig) async {
+        FunctionCallMetrics.record("Hackle", "initialize(sdkKey,user,config)", async: true)
         await withCheckedContinuation { continuation in
             initialize(sdkKey: sdkKey, user: user, config: config) {
                 continuation.resume()

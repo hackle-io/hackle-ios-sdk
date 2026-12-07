@@ -89,6 +89,7 @@ extension HackleInAppMessageUI {
         }
 
         func dismiss() {
+            FunctionCallMetrics.record("HackleInAppMessageView", "dismiss()")
             guard !isDismissed else {
                 return
             }

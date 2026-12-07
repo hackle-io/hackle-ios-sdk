@@ -13,6 +13,7 @@ extension Hackle {
     ///
     /// - Parameter deviceToken: The device token for push notifications
     @objc static public func setPushToken(_ deviceToken: Data) {
+        FunctionCallMetrics.record("Hackle", "setPushToken(deviceToken)")
         DefaultPushTokenRegistry.shared.register(token: PushToken.of(value: deviceToken), timestamp: Date())
     }
 }
@@ -30,6 +31,7 @@ extension Hackle {
         willPresent notification: UNNotification,
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) -> Bool {
+        FunctionCallMetrics.record("Hackle", "userNotificationCenter(center,willPresent)")
         if let notificationData = NotificationData.from(data: notification.request.content.userInfo) {
             Log.info("Notification data received in foreground: \(notificationData.showForeground)")
             if (notificationData.showForeground) {
@@ -55,6 +57,7 @@ extension Hackle {
         response: UNNotificationResponse,
         handleAction: Bool = true
     ) -> HackleNotification? {
+        FunctionCallMetrics.record("Hackle", "handleNotification(response,handleAction)")
         guard let notificationData = NotificationData.from(data: response.notification.request.content.userInfo),
               let clickData = NotificationClickData.from(data: notificationData, actionIdentifier: response.actionIdentifier) else {
             return nil
@@ -165,6 +168,7 @@ extension Hackle {
         didReceive response: UNNotificationResponse,
         withCompletionHandler completionHandler: @escaping () -> Void
     ) -> Bool {
+        FunctionCallMetrics.record("Hackle", "userNotificationCenter(center,didReceive)", deprecated: true)
         if handleNotification(response: response) == nil {
             return false
         }
@@ -182,6 +186,7 @@ extension Hackle {
     ///
     /// - Parameter delegate: The ``HackleDelegate``, or nil to remove it
     @objc static public func setDelegate(_ delegate: HackleDelegate?) {
+        FunctionCallMetrics.record("Hackle", "setDelegate(delegate)")
         guard let app = Hackle.app() else {
             return
         }

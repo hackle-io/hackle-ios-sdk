@@ -31,6 +31,7 @@ import WebKit
     /// Delegate for handling in-app message events.
     @objc public var inAppMessageDelegate: HackleInAppMessageDelegate? {
         didSet {
+            FunctionCallMetrics.record("HackleApp", "inAppMessageDelegate")
             hackleAppCore.setInAppMessageDelegate(inAppMessageDelegate)
         }
     }
@@ -39,32 +40,37 @@ import WebKit
     ///
     /// - Returns: the current device ID
     @objc public var deviceId: String {
-        hackleAppCore.deviceId
+        FunctionCallMetrics.record("HackleApp", "deviceId")
+        return hackleAppCore.deviceId
     }
 
     /// Current session ID.
     ///
     /// - Returns: the current session ID
     @objc public var sessionId: String {
-        hackleAppCore.sessionId
+        FunctionCallMetrics.record("HackleApp", "sessionId")
+        return hackleAppCore.sessionId
     }
 
     /// Current user.
     ///
     /// - Returns: the current ``User`` instance
     @objc public var user: User {
-        hackleAppCore.user
+        FunctionCallMetrics.record("HackleApp", "user")
+        return hackleAppCore.user
     }
 
     /// Whether opt-out tracking is currently enabled.
     /// When true, all event tracking is blocked.
     @objc public var isOptOutTracking: Bool {
-        hackleAppCore.isOptOutTracking
+        FunctionCallMetrics.record("HackleApp", "isOptOutTracking")
+        return hackleAppCore.isOptOutTracking
     }
 
     @MainActor
     @objc public var displayedInAppMessageView: HackleInAppMessageView? {
-        hackleAppCore.currentInAppMessageView
+        FunctionCallMetrics.record("HackleApp", "displayedInAppMessageView")
+        return hackleAppCore.currentInAppMessageView
     }
 
     /// Sets whether opt-out tracking is enabled.
@@ -78,16 +84,19 @@ import WebKit
     ///
     /// - Parameter optOut: true to opt out of all event tracking, false to opt back in
     @objc public func setOptOutTracking(optOut: Bool) {
+        FunctionCallMetrics.record("HackleApp", "setOptOutTracking(optOut)")
         hackleAppCore.setOptOutTracking(optOut: optOut)
     }
 
     /// Shows the user explorer UI button.
     @objc public func showUserExplorer() {
+        FunctionCallMetrics.record("HackleApp", "showUserExplorer()")
         hackleAppCore.showUserExplorer()
     }
 
     /// Hides the user explorer UI button.
     @objc public func hideUserExplorer() {
+        FunctionCallMetrics.record("HackleApp", "hideUserExplorer()")
         hackleAppCore.hideUserExplorer()
     }
 
@@ -97,6 +106,7 @@ import WebKit
     ///   - user: the ``User`` to set
     ///   - completion: callback to be executed when the operation is complete
     @preconcurrency @objc public func setUser(user: User, completion: @escaping @Sendable () -> ()) {
+        FunctionCallMetrics.record("HackleApp", "setUser(user)")
         hackleAppCore.setUser(user: user, hackleAppContext: .default)
             .onComplete(queue: completionQueue, completion)
     }
@@ -107,6 +117,7 @@ import WebKit
     ///   - userId: the userId to set for the user. Can be null to identify an anonymous user
     ///   - completion: callback to be executed when the operation is complete
     @preconcurrency @objc public func setUserId(userId: String?, completion: @escaping @Sendable () -> ()) {
+        FunctionCallMetrics.record("HackleApp", "setUserId(userId)")
         hackleAppCore.setUserId(userId: userId, hackleAppContext: .default)
             .onComplete(queue: completionQueue, completion)
     }
@@ -117,6 +128,7 @@ import WebKit
     ///   - deviceId: the custom device ID to set
     ///   - completion: callback to be executed when the operation is complete
     @preconcurrency @objc public func setDeviceId(deviceId: String, completion: @escaping @Sendable () -> ()) {
+        FunctionCallMetrics.record("HackleApp", "setDeviceId(deviceId)")
         hackleAppCore.setDeviceId(deviceId: deviceId, hackleAppContext: .default)
             .onComplete(queue: completionQueue, completion)
     }
@@ -129,6 +141,7 @@ import WebKit
     ///   - completion: callback to be executed when the operation is complete
     @available(*, deprecated, message: "Use updateUserProperties(operations:completion:) instead.")
     @preconcurrency @objc public func setUserProperty(key: String, value: Any?, completion: @escaping @Sendable () -> ()) {
+        FunctionCallMetrics.record("HackleApp", "setUserProperty(key,value)", deprecated: true)
         let operations = PropertyOperations.builder()
             .set(key, value)
             .build()
@@ -141,6 +154,7 @@ import WebKit
     ///   - operations: a set of ``PropertyOperations`` to apply to user properties
     ///   - completion: callback to be executed when the operation is complete
     @preconcurrency @objc public func updateUserProperties(operations: PropertyOperations, completion: @escaping @Sendable () -> ()) {
+        FunctionCallMetrics.record("HackleApp", "updateUserProperties(operations)")
         hackleAppCore.updateUserProperties(operations: operations, hackleAppContext: .default)
             .onComplete(queue: completionQueue, completion)
     }
@@ -149,6 +163,7 @@ import WebKit
     ///
     /// - Parameter operations: a set of subscription operations to apply
     @objc public func updatePushSubscriptions(operations: HackleSubscriptionOperations) {
+        FunctionCallMetrics.record("HackleApp", "updatePushSubscriptions(operations)")
         hackleAppCore.updatePushSubscriptions(operations: operations, hackleAppContext: .default)
     }
 
@@ -156,6 +171,7 @@ import WebKit
     ///
     /// - Parameter operations: a set of subscription operations to apply
     @objc public func updateSmsSubscriptions(operations: HackleSubscriptionOperations) {
+        FunctionCallMetrics.record("HackleApp", "updateSmsSubscriptions(operations)")
         hackleAppCore.updateSmsSubscriptions(operations: operations, hackleAppContext: .default)
     }
 
@@ -163,6 +179,7 @@ import WebKit
     ///
     /// - Parameter operations: a set of subscription operations to apply
     @objc public func updateKakaoSubscriptions(operations: HackleSubscriptionOperations) {
+        FunctionCallMetrics.record("HackleApp", "updateKakaoSubscriptions(operations)")
         hackleAppCore.updateKakaoSubscriptions(operations: operations, hackleAppContext: .default)
     }
 
@@ -170,6 +187,7 @@ import WebKit
     ///
     /// - Parameter completion: callback to be executed when the operation is complete
     @preconcurrency @objc public func resetUser(completion: @escaping @Sendable () -> ()) {
+        FunctionCallMetrics.record("HackleApp", "resetUser()")
         hackleAppCore.resetUser(hackleAppContext: .default)
             .onComplete(queue: completionQueue, completion)
     }
@@ -180,6 +198,7 @@ import WebKit
     ///   - phoneNumber: the phone number to set
     ///   - completion: callback to be executed when the operation is complete
     @preconcurrency @objc public func setPhoneNumber(phoneNumber: String, completion: @escaping @Sendable () -> ()) {
+        FunctionCallMetrics.record("HackleApp", "setPhoneNumber(phoneNumber)")
         hackleAppCore.setPhoneNumber(phoneNumber: phoneNumber, hackleAppContext: .default)
         completionQueue.async {
             completion()
@@ -190,6 +209,7 @@ import WebKit
     ///
     /// - Parameter completion: callback to be executed when the operation is complete
     @preconcurrency @objc public func unsetPhoneNumber(completion: @escaping @Sendable () -> ()) {
+        FunctionCallMetrics.record("HackleApp", "unsetPhoneNumber()")
         hackleAppCore.unsetPhoneNumber(hackleAppContext: .default)
         completionQueue.async {
             completion()
@@ -202,7 +222,8 @@ import WebKit
     ///   - experimentKey: the unique key of the experiment
     /// - Returns: the decided variation for the user, or `"A"` if the experiment cannot be decided
     @objc public func variation(experimentKey: Int) -> String {
-        variationDetail(experimentKey: experimentKey).variation
+        FunctionCallMetrics.record("HackleApp", "variation(experimentKey)")
+        return variationDetail(experimentKey: experimentKey).variation
     }
 
     /// Decide the variation to expose to the user for experiment and returns an object that describes the way the variation was decided.
@@ -211,14 +232,16 @@ import WebKit
     ///   - experimentKey: the unique key for the experiment
     /// - Returns: a ``Decision`` object
     @objc public func variationDetail(experimentKey: Int) -> Decision {
-        hackleAppCore.variationDetail(experimentKey: experimentKey, hackleAppContext: .default)
+        FunctionCallMetrics.record("HackleApp", "variationDetail(experimentKey)")
+        return hackleAppCore.variationDetail(experimentKey: experimentKey, hackleAppContext: .default)
     }
 
     /// Decide the variations for all experiments and returns a map of decision results.
     ///
     /// - Returns: a dictionary where key is experimentKey and value is ``Decision`` result
     @objc public func allVariationDetails() -> [Int: Decision] {
-        hackleAppCore.allVariationDetails(hackleAppContext: .default)
+        FunctionCallMetrics.record("HackleApp", "allVariationDetails()")
+        return hackleAppCore.allVariationDetails(hackleAppContext: .default)
     }
 
     /// Decide whether the feature is turned on to the user.
@@ -226,7 +249,8 @@ import WebKit
     /// - Parameter featureKey: the unique key for the feature
     /// - Returns: True if the feature is on, False if the feature is off
     @objc public func isFeatureOn(featureKey: Int) -> Bool {
-        featureFlagDetail(featureKey: featureKey).isOn
+        FunctionCallMetrics.record("HackleApp", "isFeatureOn(featureKey)")
+        return featureFlagDetail(featureKey: featureKey).isOn
     }
 
     /// Decide whether the feature is turned on to the user and returns an object that describes the way the flag was decided.
@@ -234,13 +258,15 @@ import WebKit
     /// - Parameter featureKey: the unique key for the feature
     /// - Returns: a ``FeatureFlagDecision`` object
     @objc public func featureFlagDetail(featureKey: Int) -> FeatureFlagDecision {
-        hackleAppCore.featureFlagDetail(featureKey: featureKey, hackleAppContext: .default)
+        FunctionCallMetrics.record("HackleApp", "featureFlagDetail(featureKey)")
+        return hackleAppCore.featureFlagDetail(featureKey: featureKey, hackleAppContext: .default)
     }
 
     /// Records the event that occurred by the user.
     ///
     /// - Parameter eventKey: the unique key of the event that occurred
     @objc public func track(eventKey: String) {
+        FunctionCallMetrics.record("HackleApp", "track(eventKey)")
         track(event: Hackle.event(key: eventKey))
     }
 
@@ -248,6 +274,7 @@ import WebKit
     ///
     /// - Parameter event: the ``Event`` that occurred
     @objc public func track(event: Event) {
+        FunctionCallMetrics.record("HackleApp", "track(event)")
         hackleAppCore.track(event: event, hackleAppContext: .default)
     }
 
@@ -267,6 +294,7 @@ import WebKit
     ///     WebViews created from the same `WKWebViewConfiguration` share one injected script, so the value from
     ///     the most recent call applies to all of them.
     @MainActor @objc public func setWebViewBridge(_ webView: WKWebView, _ uiDelegate: WKUIDelegate? = nil, _ webViewConfig: HackleWebViewConfig = HackleWebViewConfig.DEFAULT) {
+        FunctionCallMetrics.record("HackleApp", "setWebViewBridge(webView,uiDelegate,webViewConfig)")
         let javascriptBridge = HackleJavascriptBridge(invocator: invocator(), sdkKey: sdk.key, mode: config.appMode, webViewConfig: webViewConfig)
         javascriptBridge.apply(to: webView, uiDelegate: uiDelegate)
     }
@@ -282,6 +310,7 @@ import WebKit
     ///
     /// - Parameter deviceToken: the device token for push notifications
     @objc public func setPushToken(_ deviceToken: Data) {
+        FunctionCallMetrics.record("HackleApp", "setPushToken(deviceToken)")
         hackleAppCore.setPushToken(deviceToken: deviceToken)
     }
 
@@ -289,6 +318,7 @@ import WebKit
     ///
     /// - Parameter completion: callback to be executed when the fetch is complete
     @preconcurrency @objc public func fetch(_ completion: @escaping @Sendable () -> ()) {
+        FunctionCallMetrics.record("HackleApp", "fetch()")
         hackleAppCore.fetch()
             .onComplete(queue: completionQueue, completion)
     }
@@ -297,6 +327,7 @@ import WebKit
     ///
     /// - Parameter screen: the ``Screen`` object representing the current screen
     @objc public func setCurrentScreen(screen: Screen) {
+        FunctionCallMetrics.record("HackleApp", "setCurrentScreen(screen)")
         hackleAppCore.setCurrentScreen(screen: screen, hackleAppContext: .default)
     }
 }
@@ -310,6 +341,7 @@ extension HackleApp {
     ///
     /// - Parameter user: the ``User`` to set
     public func setUser(user: User) async {
+        FunctionCallMetrics.record("HackleApp", "setUser(user)", async: true)
         await hackleAppCore.setUser(user: user, hackleAppContext: .default).value
     }
 
@@ -319,6 +351,7 @@ extension HackleApp {
     ///
     /// - Parameter userId: the userId to set for the user. Can be null to identify an anonymous user
     public func setUserId(userId: String?) async {
+        FunctionCallMetrics.record("HackleApp", "setUserId(userId)", async: true)
         await hackleAppCore.setUserId(userId: userId, hackleAppContext: .default).value
     }
 
@@ -328,6 +361,7 @@ extension HackleApp {
     ///
     /// - Parameter deviceId: the custom device ID to set
     public func setDeviceId(deviceId: String) async {
+        FunctionCallMetrics.record("HackleApp", "setDeviceId(deviceId)", async: true)
         await hackleAppCore.setDeviceId(deviceId: deviceId, hackleAppContext: .default).value
     }
 
@@ -338,6 +372,7 @@ extension HackleApp {
     ///   - value: the value of the property
     @available(*, deprecated, message: "Use updateUserProperties(operations:) instead.")
     public func setUserProperty(key: String, value: Any?) async {
+        FunctionCallMetrics.record("HackleApp", "setUserProperty(key,value)", deprecated: true, async: true)
         let operations = PropertyOperations.builder()
             .set(key, value)
             .build()
@@ -348,6 +383,7 @@ extension HackleApp {
     ///
     /// - Parameter operations: a set of ``PropertyOperations`` to apply to user properties
     public func updateUserProperties(operations: PropertyOperations) async {
+        FunctionCallMetrics.record("HackleApp", "updateUserProperties(operations)", async: true)
         await hackleAppCore.updateUserProperties(operations: operations, hackleAppContext: .default).value
     }
 
@@ -355,6 +391,7 @@ extension HackleApp {
     ///
     /// The user is updated synchronously before the first suspension point.
     public func resetUser() async {
+        FunctionCallMetrics.record("HackleApp", "resetUser()", async: true)
         await hackleAppCore.resetUser(hackleAppContext: .default).value
     }
 
@@ -362,16 +399,19 @@ extension HackleApp {
     ///
     /// - Parameter phoneNumber: the phone number to set
     public func setPhoneNumber(phoneNumber: String) async {
+        FunctionCallMetrics.record("HackleApp", "setPhoneNumber(phoneNumber)", async: true)
         hackleAppCore.setPhoneNumber(phoneNumber: phoneNumber, hackleAppContext: .default)
     }
 
     /// Removes the phone number from the current user.
     public func unsetPhoneNumber() async {
+        FunctionCallMetrics.record("HackleApp", "unsetPhoneNumber()", async: true)
         hackleAppCore.unsetPhoneNumber(hackleAppContext: .default)
     }
 
     /// Fetches the latest configuration from the Hackle servers, and suspends until the fetch completes.
     public func fetch() async {
+        FunctionCallMetrics.record("HackleApp", "fetch()", async: true)
         await hackleAppCore.fetch().value
     }
 }

@@ -37,6 +37,67 @@ class HackleInvocationSpec: QuickSpec {
             expect(sut.isInvocableString(string: "{")) == false
             expect(sut.isInvocableString(string: "")) == false
         }
+        describe("function call metric") {
+            var registry: CumulativeMetricRegistry!
+
+            func invocatorCalls() -> [(function: String, deprecated: String, async: String, count: Int64)] {
+                registry.metrics.compactMap { metric in
+                    guard let counter = metric as? Counter,
+                          counter.id.name == "function.call",
+                          counter.id.tags["class"] == "HackleInvocator",
+                          counter.count() > 0 else {
+                        return nil
+                    }
+                    return (
+                        counter.id.tags["function"] ?? "",
+                        counter.id.tags["deprecated"] ?? "",
+                        counter.id.tags["async"] ?? "",
+                        counter.count()
+                    )
+                }
+            }
+
+            beforeEach {
+                Metrics.clear()
+                registry = CumulativeMetricRegistry()
+                Metrics.addRegistry(registry: registry)
+            }
+
+            afterEach {
+                Metrics.clear()
+            }
+
+            it("records command name once") {
+                every(core.variationDetailRef)
+                    .returns(Decision.of(experiment: nil, variation: "C", reason: "DEFAULT_RULE"))
+
+                _ = sut.invoke(string: createJsonString(command: "variation", parameters: ["experimentKey": 1]))
+
+                let calls = invocatorCalls()
+                expect(calls.count) == 1
+                expect(calls.first?.function) == "variation"
+                expect(calls.first?.deprecated) == "false"
+                expect(calls.first?.async) == "false"
+                expect(calls.first?.count) == 1
+            }
+
+            it("records setUserProperty as deprecated") {
+                _ = sut.invoke(string: createJsonString(command: "setUserProperty", parameters: ["key": "k", "value": "v"]))
+
+                let calls = invocatorCalls()
+                expect(calls.count) == 1
+                expect(calls.first?.function) == "setUserProperty"
+                expect(calls.first?.deprecated) == "true"
+                expect(calls.first?.count) == 1
+            }
+
+            it("does not record unknown command") {
+                _ = sut.invoke(string: createJsonString(command: "unknownCommand"))
+
+                expect(invocatorCalls()).to(beEmpty())
+            }
+        }
+
         describe("invoke") {
             it("get session id") {
                 let sessionId = "1234567890.abcdefgh"
