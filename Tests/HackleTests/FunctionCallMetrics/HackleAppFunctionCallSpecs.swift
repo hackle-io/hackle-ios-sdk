@@ -138,6 +138,7 @@ class HackleAppFunctionCallSpecs: QuickSpec {
         it("variation") {
             _ = sut.variation(experimentKey: 1)
             expect(count("variation(experimentKey)")) == 1
+            expect(count("variationDetail(experimentKey)")) == 0
         }
 
         it("variationDetail") {
@@ -153,6 +154,7 @@ class HackleAppFunctionCallSpecs: QuickSpec {
         it("isFeatureOn") {
             _ = sut.isFeatureOn(featureKey: 1)
             expect(count("isFeatureOn(featureKey)")) == 1
+            expect(count("featureFlagDetail(featureKey)")) == 0
         }
 
         it("featureFlagDetail") {
@@ -163,6 +165,7 @@ class HackleAppFunctionCallSpecs: QuickSpec {
         it("track eventKey") {
             sut.track(eventKey: "e")
             expect(count("track(eventKey)")) == 1
+            expect(count("track(event)")) == 0
         }
 
         it("track event") {
@@ -193,6 +196,7 @@ class HackleAppFunctionCallSpecs: QuickSpec {
         it("deprecated setUser") {
             sut.setUser(user: User.builder().id("id").build())
             expect(count("setUser(user)", deprecated: "true")) == 1
+            expect(count("setUser(user)")) == 0
         }
 
         it("deprecated setUserId") {
@@ -233,6 +237,8 @@ class HackleAppFunctionCallSpecs: QuickSpec {
         it("deprecated variation with defaultVariation") {
             _ = sut.variation(experimentKey: 1, defaultVariation: "A")
             expect(count("variation(experimentKey,defaultVariation)", deprecated: "true")) == 1
+            expect(count("variation(experimentKey)")) == 0
+            expect(count("variationDetail(experimentKey)")) == 0
         }
 
         it("deprecated variationDetail with defaultVariation") {

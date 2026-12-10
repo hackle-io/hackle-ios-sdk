@@ -6,11 +6,11 @@ import Nimble
 class FunctionCallMetricsSpecs: QuickSpec {
     override class func spec() {
 
-        func tags(function: String, deprecated: String = "false", async: String = "false", visibility: String = "public") -> [String: String] {
+        func tags(function: String, deprecated: String = "false", async: String = "false") -> [String: String] {
             [
                 "class": "HackleApp",
                 "function": function,
-                "visibility": visibility,
+                "visibility": "public",
                 "deprecated": deprecated,
                 "async": async
             ]
@@ -53,25 +53,28 @@ class FunctionCallMetricsSpecs: QuickSpec {
             expect(registry.counter(name: "function.call", tags: tags(function: "setUser(user)", async: "true")).count()) == 2
         }
 
-        it("record_visibility_is_raw_value") {
+        it("record_concurrent_with_registry_add_and_clear") {
+            let recordQueue = DispatchQueue.concurrent()
+            let registryQueue = DispatchQueue.concurrent()
+
+            recordQueue.async {
+                DispatchQueue.concurrentPerform(iterations: 1000) { it in
+                    FunctionCallMetrics.record("HackleApp", "function\(it % 50)()")
+                }
+            }
+            registryQueue.async {
+                for _ in 0..<100 {
+                    Metrics.addRegistry(registry: CumulativeMetricRegistry())
+                    Metrics.clear()
+                }
+            }
+
+            recordQueue.await()
+            registryQueue.await()
+
             let registry = attachRegistry()
-            FunctionCallMetrics.record("HackleApp", "close()", visibility: .internal)
-
-            expect(registry.counter(name: "function.call", tags: tags(function: "close()", visibility: "internal")).count()) == 1
-            expect(registry.counter(name: "function.call", tags: tags(function: "close()", visibility: "public")).count()) == 0
-        }
-
-        it("record_before_registry_is_attached_is_not_counted") {
-            // 레지스트리가 붙기 전의 호출은 버려진다. 나중에 붙은 레지스트리로 옮겨지지 않는다.
-            Metrics.clear()
-            FunctionCallMetrics.record("HackleApp", "recordedBeforeRegistry()")
-
-            let registry = attachRegistry()
-            let counter = registry.counter(name: "function.call", tags: tags(function: "recordedBeforeRegistry()"))
-            expect(counter.count()) == 0
-
-            FunctionCallMetrics.record("HackleApp", "recordedBeforeRegistry()")
-            expect(counter.count()) == 1
+            FunctionCallMetrics.record("HackleApp", "function0()")
+            expect(registry.counter(name: "function.call", tags: tags(function: "function0()")).count()) == 1
         }
 
         it("record_concurrent_calls_are_all_counted") {

@@ -58,7 +58,7 @@ extension HackleInAppMessageUI {
                 return
             }
             coordinator.animate { _ in
-                self.messageView.dismiss()
+                self.messageView.close()
             }
         }
     }

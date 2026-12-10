@@ -58,6 +58,13 @@ extension Hackle {
         handleAction: Bool = true
     ) -> HackleNotification? {
         FunctionCallMetrics.record("Hackle", "handleNotification(response,handleAction)")
+        return handleNotificationResponse(response, handleAction: handleAction)
+    }
+
+    private static func handleNotificationResponse(
+        _ response: UNNotificationResponse,
+        handleAction: Bool
+    ) -> HackleNotification? {
         guard let notificationData = NotificationData.from(data: response.notification.request.content.userInfo),
               let clickData = NotificationClickData.from(data: notificationData, actionIdentifier: response.actionIdentifier) else {
             return nil
@@ -169,7 +176,7 @@ extension Hackle {
         withCompletionHandler completionHandler: @escaping () -> Void
     ) -> Bool {
         FunctionCallMetrics.record("Hackle", "userNotificationCenter(center,didReceive)", deprecated: true)
-        if handleNotification(response: response) == nil {
+        if handleNotificationResponse(response, handleAction: true) == nil {
             return false
         }
         completionHandler()
@@ -186,10 +193,10 @@ extension Hackle {
     ///
     /// - Parameter delegate: The ``HackleDelegate``, or nil to remove it
     @objc static public func setDelegate(_ delegate: HackleDelegate?) {
-        FunctionCallMetrics.record("Hackle", "setDelegate(delegate)")
         guard let app = Hackle.app() else {
             return
         }
+        FunctionCallMetrics.record("Hackle", "setDelegate(delegate)")
         app.urlDispatcher.setDelegate(delegate)
     }
 }

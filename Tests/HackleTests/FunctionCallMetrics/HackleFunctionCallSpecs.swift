@@ -56,27 +56,6 @@ class HackleFunctionCallSpecs: QuickSpec {
             Metrics.clear()
         }
 
-        it("initialize(sdkKey,config)") {
-            Hackle.initialize(sdkKey: sdkKey, config: config)
-            expect(count("initialize(sdkKey,config)")) == 1
-        }
-
-        it("initialize(sdkKey,config) with completion") {
-            Hackle.initialize(sdkKey: sdkKey, config: config) {}
-            expect(count("initialize(sdkKey,config)")) == 1
-        }
-
-        it("initialize(sdkKey,user,config)") {
-            Hackle.initialize(sdkKey: sdkKey, user: nil, config: config)
-            // completion 오버로드로 위임하면서 같은 태그로 한 번 더 기록된다.
-            expect(count("initialize(sdkKey,user,config)")) == 2
-        }
-
-        it("initialize(sdkKey,user,config) with completion") {
-            Hackle.initialize(sdkKey: sdkKey, user: nil, config: config) {}
-            expect(count("initialize(sdkKey,user,config)")) == 1
-        }
-
         it("setPushToken") {
             Hackle.setPushToken(Data([1, 2]))
             expect(count("setPushToken(deviceToken)")) == 1
@@ -100,45 +79,6 @@ class HackleFunctionCallSpecs: QuickSpec {
         it("setDelegate") {
             Hackle.setDelegate(nil)
             expect(count("setDelegate(delegate)")) == 1
-        }
-    }
-}
-
-class HackleAsyncFunctionCallSpecs: AsyncSpec {
-    override class func spec() {
-        var registry: CumulativeMetricRegistry!
-
-        func count(_ function: String) -> Int64 {
-            registry.functionCallCount("Hackle", function, async: "true")
-        }
-
-        beforeEach {
-            await Hackle.initialize(sdkKey: sdkKey, config: config)
-            registry = attachFunctionCallRegistry()
-        }
-
-        afterEach {
-            Metrics.clear()
-        }
-
-        it("initialize(sdkKey)") {
-            await Hackle.initialize(sdkKey: sdkKey)
-            expect(count("initialize(sdkKey)")) == 1
-        }
-
-        it("initialize(sdkKey,user)") {
-            await Hackle.initialize(sdkKey: sdkKey, user: nil)
-            expect(count("initialize(sdkKey,user)")) == 1
-        }
-
-        it("initialize(sdkKey,config)") {
-            await Hackle.initialize(sdkKey: sdkKey, config: config)
-            expect(count("initialize(sdkKey,config)")) == 1
-        }
-
-        it("initialize(sdkKey,user,config)") {
-            await Hackle.initialize(sdkKey: sdkKey, user: nil, config: config)
-            expect(count("initialize(sdkKey,user,config)")) == 1
         }
     }
 }

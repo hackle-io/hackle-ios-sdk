@@ -145,7 +145,8 @@ import WebKit
         let operations = PropertyOperations.builder()
             .set(key, value)
             .build()
-        updateUserProperties(operations: operations, completion: completion)
+        hackleAppCore.updateUserProperties(operations: operations, hackleAppContext: .default)
+            .onComplete(queue: completionQueue, completion)
     }
 
     /// Updates user properties with a set of operations with completion.
@@ -223,7 +224,7 @@ import WebKit
     /// - Returns: the decided variation for the user, or `"A"` if the experiment cannot be decided
     @objc public func variation(experimentKey: Int) -> String {
         FunctionCallMetrics.record("HackleApp", "variation(experimentKey)")
-        return variationDetail(experimentKey: experimentKey).variation
+        return hackleAppCore.variationDetail(experimentKey: experimentKey, hackleAppContext: .default).variation
     }
 
     /// Decide the variation to expose to the user for experiment and returns an object that describes the way the variation was decided.
@@ -250,7 +251,7 @@ import WebKit
     /// - Returns: True if the feature is on, False if the feature is off
     @objc public func isFeatureOn(featureKey: Int) -> Bool {
         FunctionCallMetrics.record("HackleApp", "isFeatureOn(featureKey)")
-        return featureFlagDetail(featureKey: featureKey).isOn
+        return hackleAppCore.featureFlagDetail(featureKey: featureKey, hackleAppContext: .default).isOn
     }
 
     /// Decide whether the feature is turned on to the user and returns an object that describes the way the flag was decided.
@@ -267,7 +268,7 @@ import WebKit
     /// - Parameter eventKey: the unique key of the event that occurred
     @objc public func track(eventKey: String) {
         FunctionCallMetrics.record("HackleApp", "track(eventKey)")
-        track(event: Hackle.event(key: eventKey))
+        hackleAppCore.track(event: Hackle.event(key: eventKey), hackleAppContext: .default)
     }
 
     /// Records the event that occurred by the user.
@@ -376,7 +377,7 @@ extension HackleApp {
         let operations = PropertyOperations.builder()
             .set(key, value)
             .build()
-        await updateUserProperties(operations: operations)
+        await hackleAppCore.updateUserProperties(operations: operations, hackleAppContext: .default).value
     }
 
     /// Updates user properties with a set of operations.

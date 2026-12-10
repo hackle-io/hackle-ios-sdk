@@ -91,6 +91,19 @@ class HackleInvocationSpec: QuickSpec {
                 expect(calls.first?.count) == 1
             }
 
+            it("records invokeAsync as async") {
+                every(core.variationDetailRef)
+                    .returns(Decision.of(experiment: nil, variation: "C", reason: "DEFAULT_RULE"))
+
+                sut.invokeAsync(string: createJsonString(command: "variation", parameters: ["experimentKey": 1])) { _ in }
+
+                let calls = invocatorCalls()
+                expect(calls.count) == 1
+                expect(calls.first?.function) == "variation"
+                expect(calls.first?.async) == "true"
+                expect(calls.first?.count) == 1
+            }
+
             it("does not record unknown command") {
                 _ = sut.invoke(string: createJsonString(command: "unknownCommand"))
 

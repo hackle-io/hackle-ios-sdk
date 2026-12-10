@@ -214,6 +214,10 @@ extension HackleInAppMessageUI {
 
         func dismiss() {
             FunctionCallMetrics.record("HackleInAppMessageView", "dismiss()")
+            close()
+        }
+
+        func close() {
             if !presented {
                 return
             }
@@ -263,7 +267,7 @@ extension HackleInAppMessageUI {
             guard case .ended = gesture.state else {
                 return
             }
-            dismiss()
+            close()
         }
 
         // Views

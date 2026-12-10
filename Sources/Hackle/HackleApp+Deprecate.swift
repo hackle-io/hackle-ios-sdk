@@ -14,7 +14,7 @@ extension HackleApp {
     @available(*, deprecated, message: "Use async setUser(user:) or setUser(user:completion:) instead.")
     @objc public func setUser(user: User) {
         FunctionCallMetrics.record("HackleApp", "setUser(user)", deprecated: true)
-        setUser(user: user, completion: {})
+        hackleAppCore.setUser(user: user, hackleAppContext: .default)
     }
 
     /// Sets the userId for the current user.
@@ -23,7 +23,7 @@ extension HackleApp {
     @available(*, deprecated, message: "Use async setUserId(userId:) or setUserId(userId:completion:) instead.")
     @objc public func setUserId(userId: String?) {
         FunctionCallMetrics.record("HackleApp", "setUserId(userId)", deprecated: true)
-        setUserId(userId: userId, completion: {})
+        hackleAppCore.setUserId(userId: userId, hackleAppContext: .default)
     }
 
     /// Sets a custom device ID.
@@ -32,7 +32,7 @@ extension HackleApp {
     @available(*, deprecated, message: "Use async setDeviceId(deviceId:) or setDeviceId(deviceId:completion:) instead.")
     @objc public func setDeviceId(deviceId: String) {
         FunctionCallMetrics.record("HackleApp", "setDeviceId(deviceId)", deprecated: true)
-        setDeviceId(deviceId: deviceId, completion: {})
+        hackleAppCore.setDeviceId(deviceId: deviceId, hackleAppContext: .default)
     }
 
     /// Sets a single user property.
@@ -46,7 +46,7 @@ extension HackleApp {
         let operations = PropertyOperations.builder()
             .set(key, value)
             .build()
-        updateUserProperties(operations: operations, completion: {})
+        hackleAppCore.updateUserProperties(operations: operations, hackleAppContext: .default)
     }
 
     /// Updates user properties with a set of operations.
@@ -55,14 +55,14 @@ extension HackleApp {
     @available(*, deprecated, message: "Use async updateUserProperties(operations:) or updateUserProperties(operations:completion:) instead.")
     @objc public func updateUserProperties(operations: PropertyOperations) {
         FunctionCallMetrics.record("HackleApp", "updateUserProperties(operations)", deprecated: true)
-        updateUserProperties(operations: operations, completion: {})
+        hackleAppCore.updateUserProperties(operations: operations, hackleAppContext: .default)
     }
 
     /// Resets the current user.
     @available(*, deprecated, message: "Use async resetUser() or resetUser(completion:) instead.")
     @objc public func resetUser() {
         FunctionCallMetrics.record("HackleApp", "resetUser()", deprecated: true)
-        resetUser(completion: {})
+        hackleAppCore.resetUser(hackleAppContext: .default)
     }
 
     /// Sets the phone number for the current user.
@@ -71,14 +71,14 @@ extension HackleApp {
     @available(*, deprecated, message: "Use async setPhoneNumber(phoneNumber:) or setPhoneNumber(phoneNumber:completion:) instead.")
     @objc public func setPhoneNumber(phoneNumber: String) {
         FunctionCallMetrics.record("HackleApp", "setPhoneNumber(phoneNumber)", deprecated: true)
-        setPhoneNumber(phoneNumber: phoneNumber, completion: {})
+        hackleAppCore.setPhoneNumber(phoneNumber: phoneNumber, hackleAppContext: .default)
     }
 
     /// Removes the phone number from the current user.
     @available(*, deprecated, message: "Use async unsetPhoneNumber() or unsetPhoneNumber(completion:) instead.")
     @objc public func unsetPhoneNumber() {
         FunctionCallMetrics.record("HackleApp", "unsetPhoneNumber()", deprecated: true)
-        unsetPhoneNumber(completion: {})
+        hackleAppCore.unsetPhoneNumber(hackleAppContext: .default)
     }
 
     /// Decide the variation to expose to the user for experiment.
@@ -90,7 +90,7 @@ extension HackleApp {
     @available(*, deprecated, message: "Use variation(experimentKey) without defaultVariation instead.")
     @objc public func variation(experimentKey: Int, defaultVariation: String) -> String {
         FunctionCallMetrics.record("HackleApp", "variation(experimentKey,defaultVariation)", deprecated: true)
-        return variation(experimentKey: experimentKey)
+        return hackleAppCore.variationDetail(experimentKey: experimentKey, hackleAppContext: .default).variation
     }
 
     /// Decide the variation to expose to the user for experiment and returns an object that describes the way the variation was decided.
@@ -102,7 +102,7 @@ extension HackleApp {
     @available(*, deprecated, message: "Use variationDetail(experimentKey) without defaultVariation instead.")
     @objc public func variationDetail(experimentKey: Int, defaultVariation: String) -> Decision {
         FunctionCallMetrics.record("HackleApp", "variationDetail(experimentKey,defaultVariation)", deprecated: true)
-        return variationDetail(experimentKey: experimentKey)
+        return hackleAppCore.variationDetail(experimentKey: experimentKey, hackleAppContext: .default)
     }
 
     /// Updates push notification subscription status.

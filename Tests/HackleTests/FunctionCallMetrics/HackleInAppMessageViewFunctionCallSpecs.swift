@@ -28,6 +28,13 @@ class HackleInAppMessageViewFunctionCallSpecs: QuickSpec {
             }
         }
 
+        it("close is not recorded") {
+            MainActor.assumeIsolated {
+                HackleInAppMessageUI.ModalView(context: InAppMessageEntity.context()).close()
+                expect(registry.functionCallCount("HackleInAppMessageView", "dismiss()")) == 0
+            }
+        }
+
         it("BannerView dismiss") {
             MainActor.assumeIsolated {
                 expect(dismissCount(HackleInAppMessageUI.BannerView(context: InAppMessageEntity.context(), alignment: alignment))) == 1
