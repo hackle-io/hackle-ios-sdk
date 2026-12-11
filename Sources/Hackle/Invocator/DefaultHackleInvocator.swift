@@ -12,12 +12,11 @@ class DefaultHackleInvocator: NSObject, HackleInvocator {
     }
 
     func invoke(string: String, completionHandler: (String?) -> Void) {
-        let result = invoke(string: string)
-        completionHandler(result)
+        completionHandler(response(string: string).toJsonString())
     }
 
     func invokeAsync(string: String, completionHandler: @escaping (String?) -> Void) {
-        let response = response(string: string, isAsync: true)
+        let response = response(string: string)
         let json = response.toJsonString()
         guard let task = response.task else {
             completionHandler(json)
@@ -30,18 +29,12 @@ class DefaultHackleInvocator: NSObject, HackleInvocator {
     }
 
     func invoke(string: String) -> String {
-        return response(string: string, isAsync: false).toJsonString()
+        return response(string: string).toJsonString()
     }
 
-    private func response(string: String, isAsync: Bool) -> InvocationResponse<Any> {
+    private func response(string: String) -> InvocationResponse<Any> {
         do {
             let request = try InvocationRequest.parse(string: string)
-            FunctionCallMetrics.record(
-                "HackleInvocator",
-                request.command.rawValue,
-                async: isAsync,
-                deprecated: request.command == .setUserProperty
-            )
             return processor.process(request: request)
         } catch {
             Log.error("Failed to parse Invocation: \(String(describing: error))")

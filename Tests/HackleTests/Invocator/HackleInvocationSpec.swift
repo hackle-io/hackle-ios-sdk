@@ -40,74 +40,44 @@ class HackleInvocationSpec: QuickSpec {
         describe("function call metric") {
             var registry: CumulativeMetricRegistry!
 
-            func invocatorCalls() -> [(function: String, async: String, deprecated: String, count: Int64)] {
-                registry.metrics.compactMap { metric in
-                    guard let counter = metric as? Counter,
-                          counter.id.name == "function.call",
-                          counter.id.tags["class"] == "HackleInvocator",
-                          counter.count() > 0 else {
-                        return nil
-                    }
-                    return (
-                        counter.id.tags["function"] ?? "",
-                        counter.id.tags["async"] ?? "",
-                        counter.id.tags["deprecated"] ?? "",
-                        counter.count()
-                    )
-                }
-            }
-
             beforeEach {
-                Metrics.clear()
-                registry = CumulativeMetricRegistry()
-                Metrics.addRegistry(registry: registry)
+                registry = attachFunctionCallRegistry()
             }
 
             afterEach {
                 Metrics.clear()
             }
 
-            it("records command name once") {
+            func handlerCallCount(_ className: String, deprecated: String = "false") -> Int64 {
+                registry.counter(name: "function.call", tags: [
+                    "class": className,
+                    "function": "invoke(request)",
+                    "visibility": "internal",
+                    "async": "false",
+                    "deprecated": deprecated
+                ]).count()
+            }
+
+            it("records handler invoke(request) as internal") {
+                _ = sut.invoke(string: createJsonString(command: "getUser"))
+
+                expect(handlerCallCount("GetUserInvocationHandler")) == 1
+            }
+
+            it("records handler sharing invoke(request) by its own class name") {
                 every(core.variationDetailRef)
                     .returns(Decision.of(experiment: nil, variation: "C", reason: "DEFAULT_RULE"))
 
                 _ = sut.invoke(string: createJsonString(command: "variation", parameters: ["experimentKey": 1]))
 
-                let calls = invocatorCalls()
-                expect(calls.count) == 1
-                expect(calls.first?.function) == "variation"
-                expect(calls.first?.async) == "false"
-                expect(calls.first?.deprecated) == "false"
-                expect(calls.first?.count) == 1
+                expect(handlerCallCount("VariationInvocationHandler")) == 1
+                expect(handlerCallCount("VariationDetailInvocationHandler")) == 0
             }
 
-            it("records setUserProperty as deprecated") {
+            it("records SetUserPropertyInvocationHandler as deprecated") {
                 _ = sut.invoke(string: createJsonString(command: "setUserProperty", parameters: ["key": "k", "value": "v"]))
 
-                let calls = invocatorCalls()
-                expect(calls.count) == 1
-                expect(calls.first?.function) == "setUserProperty"
-                expect(calls.first?.deprecated) == "true"
-                expect(calls.first?.count) == 1
-            }
-
-            it("records invokeAsync as async") {
-                every(core.variationDetailRef)
-                    .returns(Decision.of(experiment: nil, variation: "C", reason: "DEFAULT_RULE"))
-
-                sut.invokeAsync(string: createJsonString(command: "variation", parameters: ["experimentKey": 1])) { _ in }
-
-                let calls = invocatorCalls()
-                expect(calls.count) == 1
-                expect(calls.first?.function) == "variation"
-                expect(calls.first?.async) == "true"
-                expect(calls.first?.count) == 1
-            }
-
-            it("does not record unknown command") {
-                _ = sut.invoke(string: createJsonString(command: "unknownCommand"))
-
-                expect(invocatorCalls()).to(beEmpty())
+                expect(handlerCallCount("SetUserPropertyInvocationHandler", deprecated: "true")) == 1
             }
         }
 
