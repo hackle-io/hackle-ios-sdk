@@ -11,6 +11,7 @@ class GetSessionIdInvocationHandler: InvocationHandler {
     }
 
     func invoke(request: InvocationRequest) throws -> InvocationResponse<String> {
+        FunctionCallMetrics.record("GetSessionIdInvocationHandler", "invoke(request)", visibility: .internal)
         return .success(data: core.sessionId)
     }
 }
@@ -26,6 +27,7 @@ class GetUserInvocationHandler: InvocationHandler {
     }
 
     func invoke(request: InvocationRequest) throws -> InvocationResponse<UserDto> {
+        FunctionCallMetrics.record("GetUserInvocationHandler", "invoke(request)", visibility: .internal)
         return .success(data: core.user.toDto())
     }
 }
@@ -39,6 +41,7 @@ class SetUserInvocationHandler: InvocationHandler {
     }
 
     func invoke(request: InvocationRequest) throws -> InvocationResponse<Void> {
+        FunctionCallMetrics.record("SetUserInvocationHandler", "invoke(request)", visibility: .internal)
         guard let data = request.parameters.userAsDictionary() else {
             throw HackleError.error("parameters.user must be provided.")
         }
@@ -56,6 +59,7 @@ class ResetUserInvocationHandler: InvocationHandler {
     }
 
     func invoke(request: InvocationRequest) throws -> InvocationResponse<Void> {
+        FunctionCallMetrics.record("ResetUserInvocationHandler", "invoke(request)", visibility: .internal)
         return .success(task: core.resetUser(hackleAppContext: request.appContext))
     }
 }
@@ -71,6 +75,7 @@ class SetUserIdInvocationHandler: InvocationHandler {
     }
 
     func invoke(request: InvocationRequest) throws -> InvocationResponse<Void> {
+        FunctionCallMetrics.record("SetUserIdInvocationHandler", "invoke(request)", visibility: .internal)
         guard let userId = request.parameters.userId() else {
             throw HackleError.error("parameters.userId must be provided.")
         }
@@ -87,6 +92,7 @@ class SetDeviceIdInvocationHandler: InvocationHandler {
     }
 
     func invoke(request: InvocationRequest) throws -> InvocationResponse<Void> {
+        FunctionCallMetrics.record("SetDeviceIdInvocationHandler", "invoke(request)", visibility: .internal)
         guard let deviceId = request.parameters.deviceId() else {
             throw HackleError.error("parameters.deviceId must be provided.")
         }
@@ -105,6 +111,7 @@ class SetUserPropertyInvocationHandler: InvocationHandler {
     }
 
     func invoke(request: InvocationRequest) throws -> InvocationResponse<Void> {
+        FunctionCallMetrics.record("SetUserPropertyInvocationHandler", "invoke(request)", visibility: .internal, deprecated: true)
         guard let key = request.parameters.key(),
               let value = request.parameters.value()
         else {
@@ -128,6 +135,7 @@ class UpdateUserPropertiesInvocationHandler: InvocationHandler {
     }
 
     func invoke(request: InvocationRequest) throws -> InvocationResponse<Void> {
+        FunctionCallMetrics.record("UpdateUserPropertiesInvocationHandler", "invoke(request)", visibility: .internal)
         guard let dto = request.parameters.propertyOperationDto() else {
             throw HackleError.error("parameters.operations must be provided.")
         }
@@ -147,6 +155,7 @@ class SetPhoneNumberInvocationHandler: InvocationHandler {
     }
 
     func invoke(request: InvocationRequest) throws -> InvocationResponse<Void> {
+        FunctionCallMetrics.record("SetPhoneNumberInvocationHandler", "invoke(request)", visibility: .internal)
         guard let phoneNumber = request.parameters.phoneNumber() else {
             throw HackleError.error("parameters.phoneNumber must be provided.")
         }
@@ -165,6 +174,7 @@ class UnsetPhoneNumberInvocationHandler: InvocationHandler {
     }
 
     func invoke(request: InvocationRequest) throws -> InvocationResponse<Void> {
+        FunctionCallMetrics.record("UnsetPhoneNumberInvocationHandler", "invoke(request)", visibility: .internal)
         core.unsetPhoneNumber(hackleAppContext: request.appContext)
         return .success()
     }
@@ -179,6 +189,7 @@ protocol SubscriptionsInvocationHandler: InvocationHandler where T == Void {
 
 extension SubscriptionsInvocationHandler {
     func invoke(request: InvocationRequest) throws -> InvocationResponse<Void> {
+        FunctionCallMetrics.record(String(describing: type(of: self)), "invoke(request)", visibility: .internal)
         guard let dto = request.parameters.subscriptionOperationDto() else {
             throw HackleError.error("parameters.subscriptions must be provided.")
         }
@@ -230,6 +241,7 @@ protocol AbTestInvocationHandler: InvocationHandler {
 
 extension AbTestInvocationHandler {
     func invoke(request: InvocationRequest) throws -> InvocationResponse<T> {
+        FunctionCallMetrics.record(String(describing: type(of: self)), "invoke(request)", visibility: .internal)
         guard let experimentKey = request.parameters.experimentKey() else {
             throw HackleError.error("parameters.experimentKey must be provided.")
         }
@@ -277,6 +289,7 @@ protocol FeatureFlagInvocationHandler: InvocationHandler {
 
 extension FeatureFlagInvocationHandler {
     func invoke(request: InvocationRequest) throws -> InvocationResponse<T> {
+        FunctionCallMetrics.record(String(describing: type(of: self)), "invoke(request)", visibility: .internal)
         guard let featureKey = request.parameters.featureKey() else {
             throw HackleError.error("parameters.featureKey must be provided.")
         }
@@ -324,6 +337,7 @@ class RemoteConfigInvocationHandler: InvocationHandler {
     }
 
     func invoke(request: InvocationRequest) throws -> InvocationResponse<Any> {
+        FunctionCallMetrics.record("RemoteConfigInvocationHandler", "invoke(request)", visibility: .internal)
         guard let valueType = request.parameters.valueType() else {
             throw HackleError.error("parameters.valueType must be provided.")
         }
@@ -364,6 +378,7 @@ class TrackInvocationHandler: InvocationHandler {
     }
 
     func invoke(request: InvocationRequest) throws -> InvocationResponse<Void> {
+        FunctionCallMetrics.record("TrackInvocationHandler", "invoke(request)", visibility: .internal)
         guard let event = request.parameters.event() else {
             throw HackleError.error("parameters.event must be provided.")
         }
@@ -383,6 +398,7 @@ class GetCurrentInAppMessageViewInvocationHandler: InvocationHandler, @unchecked
     }
 
     func invoke(request: InvocationRequest) throws -> InvocationResponse<HackleInAppMessageViewDto> {
+        FunctionCallMetrics.record("GetCurrentInAppMessageViewInvocationHandler", "invoke(request)", visibility: .internal)
         guard let view = MainActor.assumeIsolated({ core.currentInAppMessageView }) else {
             return .success()
         }
@@ -400,6 +416,7 @@ class CloseInAppMessageViewInvocationHandler: InvocationHandler, @unchecked Send
     }
 
     func invoke(request: InvocationRequest) throws -> InvocationResponse<Void> {
+        FunctionCallMetrics.record("CloseInAppMessageViewInvocationHandler", "invoke(request)", visibility: .internal)
         guard let viewId = request.parameters.viewId() else {
             throw HackleError.error("parameters.viewId must be provided.")
         }
@@ -408,7 +425,7 @@ class CloseInAppMessageViewInvocationHandler: InvocationHandler, @unchecked Send
             guard let view = core.getInAppMessageView(viewId: viewId) else {
                 return
             }
-            view.dismiss()
+            view.close()
         }
         return .success()
     }
@@ -423,6 +440,7 @@ class HandleInAppMessageViewInvocationHandler: InvocationHandler, @unchecked Sen
     }
 
     func invoke(request: InvocationRequest) throws -> InvocationResponse<Void> {
+        FunctionCallMetrics.record("HandleInAppMessageViewInvocationHandler", "invoke(request)", visibility: .internal)
         let invocationDto: HandleInAppMessageViewInvocationDto = try request.parameters()
         try MainActor.assumeIsolated {
             guard let view = core.getInAppMessageView(viewId: invocationDto.viewId) else {
@@ -474,6 +492,7 @@ class SetCurrentScreenInvocationHandler: InvocationHandler {
     }
 
     func invoke(request: InvocationRequest) throws -> InvocationResponse<Void> {
+        FunctionCallMetrics.record("SetCurrentScreenInvocationHandler", "invoke(request)", visibility: .internal)
         guard let screenName = request.parameters.screenName() else {
             throw HackleError.error("parameter.screenName must be provided.")
         }
@@ -497,6 +516,7 @@ class SetOptOutTrackingInvocationHandler: InvocationHandler {
     }
 
     func invoke(request: InvocationRequest) throws -> InvocationResponse<Void> {
+        FunctionCallMetrics.record("SetOptOutTrackingInvocationHandler", "invoke(request)", visibility: .internal)
         guard let optOut = request.parameters.optOut() else {
             throw HackleError.error("parameter.optOut must be provided.")
         }
@@ -514,6 +534,7 @@ class IsOptOutTrackingInvocationHandler: InvocationHandler {
     }
 
     func invoke(request: InvocationRequest) throws -> InvocationResponse<Bool> {
+        FunctionCallMetrics.record("IsOptOutTrackingInvocationHandler", "invoke(request)", visibility: .internal)
         return .success(data: core.isOptOutTracking)
     }
 }
@@ -529,6 +550,7 @@ class ShowUserExplorerInvocationHandler: InvocationHandler {
     }
 
     func invoke(request: InvocationRequest) throws -> InvocationResponse<Void> {
+        FunctionCallMetrics.record("ShowUserExplorerInvocationHandler", "invoke(request)", visibility: .internal)
         core.showUserExplorer()
         return .success()
     }
@@ -543,6 +565,7 @@ class HideUserExplorerInvocationHandler: InvocationHandler {
     }
 
     func invoke(request: InvocationRequest) throws -> InvocationResponse<Void> {
+        FunctionCallMetrics.record("HideUserExplorerInvocationHandler", "invoke(request)", visibility: .internal)
         core.hideUserExplorer()
         return .success()
     }

@@ -37,6 +37,50 @@ class HackleInvocationSpec: QuickSpec {
             expect(sut.isInvocableString(string: "{")) == false
             expect(sut.isInvocableString(string: "")) == false
         }
+        describe("function call metric") {
+            var registry: CumulativeMetricRegistry!
+
+            beforeEach {
+                registry = attachFunctionCallRegistry()
+            }
+
+            afterEach {
+                Metrics.clear()
+            }
+
+            func handlerCallCount(_ className: String, deprecated: String = "false") -> Int64 {
+                registry.counter(name: "function.call", tags: [
+                    "class": className,
+                    "function": "invoke(request)",
+                    "visibility": "internal",
+                    "async": "false",
+                    "deprecated": deprecated
+                ]).count()
+            }
+
+            it("records handler invoke(request) as internal") {
+                _ = sut.invoke(string: createJsonString(command: "getUser"))
+
+                expect(handlerCallCount("GetUserInvocationHandler")) == 1
+            }
+
+            it("records handler sharing invoke(request) by its own class name") {
+                every(core.variationDetailRef)
+                    .returns(Decision.of(experiment: nil, variation: "C", reason: "DEFAULT_RULE"))
+
+                _ = sut.invoke(string: createJsonString(command: "variation", parameters: ["experimentKey": 1]))
+
+                expect(handlerCallCount("VariationInvocationHandler")) == 1
+                expect(handlerCallCount("VariationDetailInvocationHandler")) == 0
+            }
+
+            it("records SetUserPropertyInvocationHandler as deprecated") {
+                _ = sut.invoke(string: createJsonString(command: "setUserProperty", parameters: ["key": "k", "value": "v"]))
+
+                expect(handlerCallCount("SetUserPropertyInvocationHandler", deprecated: "true")) == 1
+            }
+        }
+
         describe("invoke") {
             it("get session id") {
                 let sessionId = "1234567890.abcdefgh"

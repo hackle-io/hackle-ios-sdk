@@ -89,6 +89,11 @@ extension HackleInAppMessageUI {
         }
 
         func dismiss() {
+            FunctionCallMetrics.record("HackleInAppMessageView", "dismiss()")
+            close()
+        }
+
+        func close() {
             guard !isDismissed else {
                 return
             }
@@ -138,13 +143,13 @@ extension HackleInAppMessageUI {
                             self.webView.load(html: content)
                         case .failure(let error):
                             Log.error("Failed to resolve Html content: \(error)")
-                            self.dismiss()
+                            self.close()
                         }
                     }
                 }
             } catch {
                 Log.error("Failed to resolve Html content: \(error) [\(inAppMessage.id)]")
-                dismiss()
+                close()
             }
         }
 
@@ -185,7 +190,7 @@ extension HackleInAppMessageUI {
                 return
             }
             Log.error("InAppMessage HTML did not become ready within \(Self.loadTimeout)s; closing [\(inAppMessage.id)]")
-            dismiss()
+            close()
         }
 
         // MARK: - Views
@@ -241,17 +246,17 @@ extension HackleInAppMessageUI.HtmlView: WKNavigationDelegate {
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
         Log.debug("WebView navigation failed: \(error) [\(context.inAppMessage.id)]")
-        dismiss()
+        close()
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
         Log.debug("WebView provisional navigation failed: \(error) [\(context.inAppMessage.id)]")
-        dismiss()
+        close()
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         Log.debug("WebView content process did terminate [\(context.inAppMessage.id)]")
-        dismiss()
+        close()
     }
 }
 

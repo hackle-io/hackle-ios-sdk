@@ -6,7 +6,7 @@ class InAppMessageCloseActionHandler: InAppMessageActionHandler {
     }
 
     func handle(view: InAppMessageView, action: InAppMessage.Action) {
-        view.dismiss()
+        view.close()
     }
 }
 
@@ -52,7 +52,7 @@ final class InAppMessageLinkAndCloseHandler: InAppMessageActionHandler, Sendable
             Log.error("Invalid url: \(action.value.orNil)")
             return
         }
-        view.dismiss()
+        view.close()
         guard InAppMessageLinkPolicy.isAllowed(url) else {
             Log.warn("Not allowed url scheme: \(url.scheme.orNil)")
             return
@@ -78,12 +78,12 @@ class InAppMessageHiddenActionHandler: InAppMessageActionHandler {
 
     func handle(view: InAppMessageView, action: InAppMessage.Action) {
         if view.context.decisionReason == DecisionReason.OVERRIDDEN {
-            view.dismiss()
+            view.close()
             return
         }
 
         let expireAt = clock.now() + action.hiddenTimeInterval
         storage.put(inAppMessage: view.context.inAppMessage, expireAt: expireAt)
-        view.dismiss()
+        view.close()
     }
 }

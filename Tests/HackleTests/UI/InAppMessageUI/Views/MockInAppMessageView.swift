@@ -28,6 +28,10 @@ class MockInAppMessageView: UIView, InAppMessageView {
     }
 
     func dismiss() {
+        close()
+    }
+
+    func close() {
         presented = false
     }
 }

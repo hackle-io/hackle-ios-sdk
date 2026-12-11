@@ -12,8 +12,7 @@ class DefaultHackleInvocator: NSObject, HackleInvocator {
     }
 
     func invoke(string: String, completionHandler: (String?) -> Void) {
-        let result = invoke(string: string)
-        completionHandler(result)
+        completionHandler(response(string: string).toJsonString())
     }
 
     func invokeAsync(string: String, completionHandler: @escaping (String?) -> Void) {
