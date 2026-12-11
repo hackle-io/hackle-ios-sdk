@@ -6,11 +6,11 @@ import Nimble
 class FunctionCallMetricsSpecs: QuickSpec {
     override class func spec() {
 
-        func tags(function: String, deprecated: String = "false", async: String = "false") -> [String: String] {
+        func tags(function: String, deprecated: String = "false", async: String = "false", visibility: String = "public") -> [String: String] {
             [
                 "class": "HackleApp",
                 "function": function,
-                "visibility": "public",
+                "visibility": visibility,
                 "deprecated": deprecated,
                 "async": async
             ]
@@ -51,6 +51,14 @@ class FunctionCallMetricsSpecs: QuickSpec {
 
             expect(registry.counter(name: "function.call", tags: tags(function: "setUser(user)", async: "false")).count()) == 1
             expect(registry.counter(name: "function.call", tags: tags(function: "setUser(user)", async: "true")).count()) == 2
+        }
+
+        it("record_visibility_is_raw_value") {
+            let registry = attachRegistry()
+            FunctionCallMetrics.record("HackleApp", "close()", visibility: .internal)
+
+            expect(registry.counter(name: "function.call", tags: tags(function: "close()", visibility: "internal")).count()) == 1
+            expect(registry.counter(name: "function.call", tags: tags(function: "close()", visibility: "public")).count()) == 0
         }
 
         it("record_concurrent_with_registry_add_and_clear") {
