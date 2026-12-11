@@ -9,13 +9,13 @@ func attachFunctionCallRegistry() -> CumulativeMetricRegistry {
 }
 
 extension CumulativeMetricRegistry {
-    func functionCallCount(_ className: String, _ function: String, deprecated: String = "false", async: String = "false") -> Int64 {
+    func functionCallCount(_ className: String, _ function: String, async: String = "false", deprecated: String = "false") -> Int64 {
         counter(name: "function.call", tags: [
             "class": className,
             "function": function,
             "visibility": "public",
-            "deprecated": deprecated,
-            "async": async
+            "async": async,
+            "deprecated": deprecated
         ]).count()
     }
 }

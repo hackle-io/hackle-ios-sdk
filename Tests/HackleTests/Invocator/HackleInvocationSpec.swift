@@ -40,7 +40,7 @@ class HackleInvocationSpec: QuickSpec {
         describe("function call metric") {
             var registry: CumulativeMetricRegistry!
 
-            func invocatorCalls() -> [(function: String, deprecated: String, async: String, count: Int64)] {
+            func invocatorCalls() -> [(function: String, async: String, deprecated: String, count: Int64)] {
                 registry.metrics.compactMap { metric in
                     guard let counter = metric as? Counter,
                           counter.id.name == "function.call",
@@ -50,8 +50,8 @@ class HackleInvocationSpec: QuickSpec {
                     }
                     return (
                         counter.id.tags["function"] ?? "",
-                        counter.id.tags["deprecated"] ?? "",
                         counter.id.tags["async"] ?? "",
+                        counter.id.tags["deprecated"] ?? "",
                         counter.count()
                     )
                 }
@@ -76,8 +76,8 @@ class HackleInvocationSpec: QuickSpec {
                 let calls = invocatorCalls()
                 expect(calls.count) == 1
                 expect(calls.first?.function) == "variation"
-                expect(calls.first?.deprecated) == "false"
                 expect(calls.first?.async) == "false"
+                expect(calls.first?.deprecated) == "false"
                 expect(calls.first?.count) == 1
             }
 

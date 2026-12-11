@@ -6,13 +6,13 @@ import Nimble
 class FunctionCallMetricsSpecs: QuickSpec {
     override class func spec() {
 
-        func tags(function: String, deprecated: String = "false", async: String = "false", visibility: String = "public") -> [String: String] {
+        func tags(function: String, visibility: String = "public", async: String = "false", deprecated: String = "false") -> [String: String] {
             [
                 "class": "HackleApp",
                 "function": function,
                 "visibility": visibility,
-                "deprecated": deprecated,
-                "async": async
+                "async": async,
+                "deprecated": deprecated
             ]
         }
 

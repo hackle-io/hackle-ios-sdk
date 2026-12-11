@@ -7,13 +7,13 @@ enum FunctionVisibility: String {
 
 enum FunctionCallMetrics {
 
-    static func record(_ className: String, _ function: String, deprecated: Bool = false, async isAsync: Bool = false, visibility: FunctionVisibility = .public) {
+    static func record(_ className: String, _ function: String, visibility: FunctionVisibility = .public, async isAsync: Bool = false, deprecated: Bool = false) {
         let tags = [
             "class": className,
             "function": function,
             "visibility": visibility.rawValue,
-            "deprecated": deprecated ? "true" : "false",
-            "async": isAsync ? "true" : "false"
+            "async": isAsync ? "true" : "false",
+            "deprecated": deprecated ? "true" : "false"
         ]
         Metrics.counter(name: "function.call", tags: tags).increment()
     }

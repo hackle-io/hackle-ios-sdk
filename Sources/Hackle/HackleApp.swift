@@ -373,7 +373,7 @@ extension HackleApp {
     ///   - value: the value of the property
     @available(*, deprecated, message: "Use updateUserProperties(operations:) instead.")
     public func setUserProperty(key: String, value: Any?) async {
-        FunctionCallMetrics.record("HackleApp", "setUserProperty(key,value)", deprecated: true, async: true)
+        FunctionCallMetrics.record("HackleApp", "setUserProperty(key,value)", async: true, deprecated: true)
         let operations = PropertyOperations.builder()
             .set(key, value)
             .build()

@@ -259,7 +259,7 @@ class HackleAppAsyncFunctionCallSpecs: AsyncSpec {
         var sut: HackleApp!
 
         func count(_ function: String, deprecated: String = "false") -> Int64 {
-            registry.functionCallCount("HackleApp", function, deprecated: deprecated, async: "true")
+            registry.functionCallCount("HackleApp", function, async: "true", deprecated: deprecated)
         }
 
         beforeEach {

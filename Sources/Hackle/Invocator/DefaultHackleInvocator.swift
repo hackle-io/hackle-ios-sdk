@@ -39,8 +39,8 @@ class DefaultHackleInvocator: NSObject, HackleInvocator {
             FunctionCallMetrics.record(
                 "HackleInvocator",
                 request.command.rawValue,
-                deprecated: request.command == .setUserProperty,
-                async: isAsync
+                async: isAsync,
+                deprecated: request.command == .setUserProperty
             )
             return processor.process(request: request)
         } catch {
