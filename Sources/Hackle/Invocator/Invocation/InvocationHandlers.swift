@@ -183,13 +183,14 @@ class UnsetPhoneNumberInvocationHandler: InvocationHandler {
 // MARK: User - Subscriptions
 
 protocol SubscriptionsInvocationHandler: InvocationHandler where T == Void {
+    var className: String { get }
     var core: HackleAppCore { get }
     func update(core: HackleAppCore, operations: HackleSubscriptionOperations, context: HackleAppContext)
 }
 
 extension SubscriptionsInvocationHandler {
     func invoke(request: InvocationRequest) throws -> InvocationResponse<Void> {
-        FunctionCallMetrics.record(String(describing: type(of: self)), "invoke(request)", visibility: .internal)
+        FunctionCallMetrics.record(className, "invoke(request)", visibility: .internal)
         guard let dto = request.parameters.subscriptionOperationDto() else {
             throw HackleError.error("parameters.subscriptions must be provided.")
         }
@@ -200,6 +201,7 @@ extension SubscriptionsInvocationHandler {
 }
 
 class UpdatePushSubscriptionsInvocationHandler: SubscriptionsInvocationHandler {
+    let className = "UpdatePushSubscriptionsInvocationHandler"
     let core: HackleAppCore
     init(core: HackleAppCore) {
         self.core = core
@@ -211,6 +213,7 @@ class UpdatePushSubscriptionsInvocationHandler: SubscriptionsInvocationHandler {
 }
 
 class UpdateSmsSubscriptionsInvocationHandler: SubscriptionsInvocationHandler {
+    let className = "UpdateSmsSubscriptionsInvocationHandler"
     let core: HackleAppCore
     init(core: HackleAppCore) {
         self.core = core
@@ -222,6 +225,7 @@ class UpdateSmsSubscriptionsInvocationHandler: SubscriptionsInvocationHandler {
 }
 
 class UpdateKakaoSubscriptionsInvocationHandler: SubscriptionsInvocationHandler {
+    let className = "UpdateKakaoSubscriptionsInvocationHandler"
     let core: HackleAppCore
     init(core: HackleAppCore) {
         self.core = core
@@ -235,13 +239,14 @@ class UpdateKakaoSubscriptionsInvocationHandler: SubscriptionsInvocationHandler 
 // MARK: - AbTest
 
 protocol AbTestInvocationHandler: InvocationHandler {
+    var className: String { get }
     var core: HackleAppCore { get }
     func transform(decision: Decision) -> T
 }
 
 extension AbTestInvocationHandler {
     func invoke(request: InvocationRequest) throws -> InvocationResponse<T> {
-        FunctionCallMetrics.record(String(describing: type(of: self)), "invoke(request)", visibility: .internal)
+        FunctionCallMetrics.record(className, "invoke(request)", visibility: .internal)
         guard let experimentKey = request.parameters.experimentKey() else {
             throw HackleError.error("parameters.experimentKey must be provided.")
         }
@@ -257,6 +262,7 @@ extension AbTestInvocationHandler {
 class VariationInvocationHandler: AbTestInvocationHandler {
     typealias T = String
 
+    let className = "VariationInvocationHandler"
     let core: HackleAppCore
     init(core: HackleAppCore) {
         self.core = core
@@ -270,6 +276,7 @@ class VariationInvocationHandler: AbTestInvocationHandler {
 class VariationDetailInvocationHandler: AbTestInvocationHandler {
     typealias T = DecisionDto
 
+    let className = "VariationDetailInvocationHandler"
     let core: HackleAppCore
     init(core: HackleAppCore) {
         self.core = core
@@ -283,13 +290,14 @@ class VariationDetailInvocationHandler: AbTestInvocationHandler {
 // MARK: - FeatureFlag
 
 protocol FeatureFlagInvocationHandler: InvocationHandler {
+    var className: String { get }
     var core: HackleAppCore { get }
     func transform(decision: FeatureFlagDecision) -> T
 }
 
 extension FeatureFlagInvocationHandler {
     func invoke(request: InvocationRequest) throws -> InvocationResponse<T> {
-        FunctionCallMetrics.record(String(describing: type(of: self)), "invoke(request)", visibility: .internal)
+        FunctionCallMetrics.record(className, "invoke(request)", visibility: .internal)
         guard let featureKey = request.parameters.featureKey() else {
             throw HackleError.error("parameters.featureKey must be provided.")
         }
@@ -303,6 +311,7 @@ extension FeatureFlagInvocationHandler {
 class IsFeatureOnInvocationHandler: FeatureFlagInvocationHandler {
     typealias T = Bool
 
+    let className = "IsFeatureOnInvocationHandler"
     let core: HackleAppCore
     init(core: HackleAppCore) {
         self.core = core
@@ -316,6 +325,7 @@ class IsFeatureOnInvocationHandler: FeatureFlagInvocationHandler {
 class FeatureFlagDetailInvocationHandler: FeatureFlagInvocationHandler {
     typealias T = FeatureFlagDecisionDto
 
+    let className = "FeatureFlagDetailInvocationHandler"
     let core: HackleAppCore
     init(core: HackleAppCore) {
         self.core = core

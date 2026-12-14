@@ -22,8 +22,8 @@ class HackleAppFunctionCallSpecs: QuickSpec {
         var registry: CumulativeMetricRegistry!
         var sut: HackleApp!
 
-        func count(_ function: String, deprecated: String = "false") -> Int64 {
-            registry.functionCallCount("HackleApp", function, deprecated: deprecated)
+        func count(_ function: String, async: String = "false", deprecated: String = "false") -> Int64 {
+            registry.functionCallCount("HackleApp", function, async: async, deprecated: deprecated)
         }
 
         beforeEach {
@@ -82,27 +82,27 @@ class HackleAppFunctionCallSpecs: QuickSpec {
 
         it("setUser with completion") {
             sut.setUser(user: User.builder().id("id").build()) {}
-            expect(count("setUser(user)")) == 1
+            expect(count("setUser(user)", async: "true")) == 1
         }
 
         it("setUserId with completion") {
             sut.setUserId(userId: "id") {}
-            expect(count("setUserId(userId)")) == 1
+            expect(count("setUserId(userId)", async: "true")) == 1
         }
 
         it("setDeviceId with completion") {
             sut.setDeviceId(deviceId: "id") {}
-            expect(count("setDeviceId(deviceId)")) == 1
+            expect(count("setDeviceId(deviceId)", async: "true")) == 1
         }
 
         it("setUserProperty with completion") {
             sut.setUserProperty(key: "k", value: "v") {}
-            expect(count("setUserProperty(key,value)", deprecated: "true")) == 1
+            expect(count("setUserProperty(key,value)", async: "true", deprecated: "true")) == 1
         }
 
         it("updateUserProperties with completion") {
             sut.updateUserProperties(operations: PropertyOperations.builder().set("k", "v").build()) {}
-            expect(count("updateUserProperties(operations)")) == 1
+            expect(count("updateUserProperties(operations)", async: "true")) == 1
         }
 
         it("updatePushSubscriptions") {
@@ -122,17 +122,17 @@ class HackleAppFunctionCallSpecs: QuickSpec {
 
         it("resetUser with completion") {
             sut.resetUser {}
-            expect(count("resetUser()")) == 1
+            expect(count("resetUser()", async: "true")) == 1
         }
 
         it("setPhoneNumber with completion") {
             sut.setPhoneNumber(phoneNumber: "010") {}
-            expect(count("setPhoneNumber(phoneNumber)")) == 1
+            expect(count("setPhoneNumber(phoneNumber)", async: "true")) == 1
         }
 
         it("unsetPhoneNumber with completion") {
             sut.unsetPhoneNumber {}
-            expect(count("unsetPhoneNumber()")) == 1
+            expect(count("unsetPhoneNumber()", async: "true")) == 1
         }
 
         it("variation") {
@@ -185,7 +185,7 @@ class HackleAppFunctionCallSpecs: QuickSpec {
 
         it("fetch with completion") {
             sut.fetch {}
-            expect(count("fetch()")) == 1
+            expect(count("fetch()", async: "true")) == 1
         }
 
         it("setCurrentScreen") {

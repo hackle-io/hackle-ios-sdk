@@ -106,7 +106,7 @@ import WebKit
     ///   - user: the ``User`` to set
     ///   - completion: callback to be executed when the operation is complete
     @preconcurrency @objc public func setUser(user: User, completion: @escaping @Sendable () -> ()) {
-        FunctionCallMetrics.record("HackleApp", "setUser(user)")
+        FunctionCallMetrics.record("HackleApp", "setUser(user)", async: true)
         hackleAppCore.setUser(user: user, hackleAppContext: .default)
             .onComplete(queue: completionQueue, completion)
     }
@@ -117,7 +117,7 @@ import WebKit
     ///   - userId: the userId to set for the user. Can be null to identify an anonymous user
     ///   - completion: callback to be executed when the operation is complete
     @preconcurrency @objc public func setUserId(userId: String?, completion: @escaping @Sendable () -> ()) {
-        FunctionCallMetrics.record("HackleApp", "setUserId(userId)")
+        FunctionCallMetrics.record("HackleApp", "setUserId(userId)", async: true)
         hackleAppCore.setUserId(userId: userId, hackleAppContext: .default)
             .onComplete(queue: completionQueue, completion)
     }
@@ -128,7 +128,7 @@ import WebKit
     ///   - deviceId: the custom device ID to set
     ///   - completion: callback to be executed when the operation is complete
     @preconcurrency @objc public func setDeviceId(deviceId: String, completion: @escaping @Sendable () -> ()) {
-        FunctionCallMetrics.record("HackleApp", "setDeviceId(deviceId)")
+        FunctionCallMetrics.record("HackleApp", "setDeviceId(deviceId)", async: true)
         hackleAppCore.setDeviceId(deviceId: deviceId, hackleAppContext: .default)
             .onComplete(queue: completionQueue, completion)
     }
@@ -141,7 +141,7 @@ import WebKit
     ///   - completion: callback to be executed when the operation is complete
     @available(*, deprecated, message: "Use updateUserProperties(operations:completion:) instead.")
     @preconcurrency @objc public func setUserProperty(key: String, value: Any?, completion: @escaping @Sendable () -> ()) {
-        FunctionCallMetrics.record("HackleApp", "setUserProperty(key,value)", deprecated: true)
+        FunctionCallMetrics.record("HackleApp", "setUserProperty(key,value)", async: true, deprecated: true)
         let operations = PropertyOperations.builder()
             .set(key, value)
             .build()
@@ -155,7 +155,7 @@ import WebKit
     ///   - operations: a set of ``PropertyOperations`` to apply to user properties
     ///   - completion: callback to be executed when the operation is complete
     @preconcurrency @objc public func updateUserProperties(operations: PropertyOperations, completion: @escaping @Sendable () -> ()) {
-        FunctionCallMetrics.record("HackleApp", "updateUserProperties(operations)")
+        FunctionCallMetrics.record("HackleApp", "updateUserProperties(operations)", async: true)
         hackleAppCore.updateUserProperties(operations: operations, hackleAppContext: .default)
             .onComplete(queue: completionQueue, completion)
     }
@@ -188,7 +188,7 @@ import WebKit
     ///
     /// - Parameter completion: callback to be executed when the operation is complete
     @preconcurrency @objc public func resetUser(completion: @escaping @Sendable () -> ()) {
-        FunctionCallMetrics.record("HackleApp", "resetUser()")
+        FunctionCallMetrics.record("HackleApp", "resetUser()", async: true)
         hackleAppCore.resetUser(hackleAppContext: .default)
             .onComplete(queue: completionQueue, completion)
     }
@@ -199,7 +199,7 @@ import WebKit
     ///   - phoneNumber: the phone number to set
     ///   - completion: callback to be executed when the operation is complete
     @preconcurrency @objc public func setPhoneNumber(phoneNumber: String, completion: @escaping @Sendable () -> ()) {
-        FunctionCallMetrics.record("HackleApp", "setPhoneNumber(phoneNumber)")
+        FunctionCallMetrics.record("HackleApp", "setPhoneNumber(phoneNumber)", async: true)
         hackleAppCore.setPhoneNumber(phoneNumber: phoneNumber, hackleAppContext: .default)
         completionQueue.async {
             completion()
@@ -210,7 +210,7 @@ import WebKit
     ///
     /// - Parameter completion: callback to be executed when the operation is complete
     @preconcurrency @objc public func unsetPhoneNumber(completion: @escaping @Sendable () -> ()) {
-        FunctionCallMetrics.record("HackleApp", "unsetPhoneNumber()")
+        FunctionCallMetrics.record("HackleApp", "unsetPhoneNumber()", async: true)
         hackleAppCore.unsetPhoneNumber(hackleAppContext: .default)
         completionQueue.async {
             completion()
@@ -319,7 +319,7 @@ import WebKit
     ///
     /// - Parameter completion: callback to be executed when the fetch is complete
     @preconcurrency @objc public func fetch(_ completion: @escaping @Sendable () -> ()) {
-        FunctionCallMetrics.record("HackleApp", "fetch()")
+        FunctionCallMetrics.record("HackleApp", "fetch()", async: true)
         hackleAppCore.fetch()
             .onComplete(queue: completionQueue, completion)
     }
