@@ -9,9 +9,9 @@ class HackleInAppMessageViewFunctionCallSpecs: QuickSpec {
         let alignment = InAppMessage.Message.Alignment(vertical: .top, horizontal: .left)
 
         @MainActor
-        func dismissCount(_ view: InAppMessageView) -> Int64 {
-            view.dismiss()
-            return registry.functionCallCount("HackleInAppMessageView", "dismiss()")
+        func closeCount(_ view: InAppMessageView) -> Int64 {
+            view.close()
+            return registry.functionCallCount("HackleInAppMessageView", "close()")
         }
 
         beforeEach {
@@ -22,38 +22,47 @@ class HackleInAppMessageViewFunctionCallSpecs: QuickSpec {
             Metrics.clear()
         }
 
+        it("ModalView close") {
+            MainActor.assumeIsolated {
+                expect(closeCount(HackleInAppMessageUI.ModalView(context: InAppMessageEntity.context()))) == 1
+            }
+        }
+
         it("ModalView dismiss") {
             MainActor.assumeIsolated {
-                expect(dismissCount(HackleInAppMessageUI.ModalView(context: InAppMessageEntity.context()))) == 1
+                HackleInAppMessageUI.ModalView(context: InAppMessageEntity.context()).dismiss()
+                expect(registry.functionCallCount("HackleInAppMessageView", "dismiss()", deprecated: "true")) == 1
+                expect(registry.functionCallCount("HackleInAppMessageView", "close()")) == 0
             }
         }
 
-        it("close is not recorded") {
+        it("closeInternal is not recorded") {
             MainActor.assumeIsolated {
-                HackleInAppMessageUI.ModalView(context: InAppMessageEntity.context()).close()
-                expect(registry.functionCallCount("HackleInAppMessageView", "dismiss()")) == 0
+                HackleInAppMessageUI.ModalView(context: InAppMessageEntity.context()).closeInternal()
+                expect(registry.functionCallCount("HackleInAppMessageView", "dismiss()", deprecated: "true")) == 0
+                expect(registry.functionCallCount("HackleInAppMessageView", "close()")) == 0
             }
         }
 
-        it("BannerView dismiss") {
+        it("BannerView close") {
             MainActor.assumeIsolated {
-                expect(dismissCount(HackleInAppMessageUI.BannerView(context: InAppMessageEntity.context(), alignment: alignment))) == 1
+                expect(closeCount(HackleInAppMessageUI.BannerView(context: InAppMessageEntity.context(), alignment: alignment))) == 1
             }
         }
 
-        it("BannerImageView dismiss") {
+        it("BannerImageView close") {
             MainActor.assumeIsolated {
-                expect(dismissCount(HackleInAppMessageUI.BannerImageView(context: InAppMessageEntity.context(), alignment: alignment))) == 1
+                expect(closeCount(HackleInAppMessageUI.BannerImageView(context: InAppMessageEntity.context(), alignment: alignment))) == 1
             }
         }
 
-        it("BottomSheetView dismiss") {
+        it("BottomSheetView close") {
             MainActor.assumeIsolated {
-                expect(dismissCount(HackleInAppMessageUI.BottomSheetView(context: InAppMessageEntity.context()))) == 1
+                expect(closeCount(HackleInAppMessageUI.BottomSheetView(context: InAppMessageEntity.context()))) == 1
             }
         }
 
-        it("HtmlView dismiss") {
+        it("HtmlView close") {
             MainActor.assumeIsolated {
                 let app = HackleApp(
                     hackleAppCore: MockHackleAppCore(),
@@ -69,7 +78,7 @@ class HackleInAppMessageViewFunctionCallSpecs: QuickSpec {
                     bridgeScript: HackleInAppMessageUI.HtmlViewBridgeScript.create(config: HackleConfig.DEFAULT),
                     scheduler: MockScheduler()
                 )
-                expect(dismissCount(view)) == 1
+                expect(closeCount(view)) == 1
             }
         }
     }

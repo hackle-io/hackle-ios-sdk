@@ -435,7 +435,7 @@ class CloseInAppMessageViewInvocationHandler: InvocationHandler, @unchecked Send
             guard let view = core.getInAppMessageView(viewId: viewId) else {
                 return
             }
-            view.close()
+            view.closeInternal()
         }
         return .success()
     }

@@ -16,8 +16,8 @@ protocol InAppMessageView: UIView, InAppMessageViewAware, HackleInAppMessageView
     /// Presents the InAppMessageView on the screen.
     func present()
 
-    /// Dismisses the InAppMessageView from the screen.
-    func close()
+    /// Closes the InAppMessageView from the screen.
+    func closeInternal()
 }
 
 @MainActor

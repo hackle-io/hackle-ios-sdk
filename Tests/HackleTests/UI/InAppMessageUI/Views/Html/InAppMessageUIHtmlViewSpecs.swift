@@ -120,7 +120,7 @@ class InAppMessageUIHtmlViewSpecs: QuickSpec {
             MainActor.assumeIsolated {
                 let view = makeView(scheduler: MockScheduler())
 
-                view.dismiss()
+                view.close()
                 view.showContent()
 
                 expect(view.presented).to(beFalse())
@@ -135,8 +135,8 @@ class InAppMessageUIHtmlViewSpecs: QuickSpec {
                 let view = makeView(scheduler: scheduler)
                 view.scheduleLoadTimeout()
 
-                view.dismiss()
-                view.dismiss()
+                view.close()
+                view.close()
 
                 verify(exactly: 1) { job.cancelMock }
                 expect(view.isDismissed).to(beTrue())
