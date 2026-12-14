@@ -212,7 +212,17 @@ extension HackleInAppMessageUI {
             )
         }
 
+        func close() {
+            FunctionCallMetrics.record("HackleInAppMessageView", "close()")
+            closeInternal()
+        }
+
         func dismiss() {
+            FunctionCallMetrics.record("HackleInAppMessageView", "dismiss()", deprecated: true)
+            closeInternal()
+        }
+
+        func closeInternal() {
             if !presented {
                 return
             }
@@ -262,7 +272,7 @@ extension HackleInAppMessageUI {
             guard case .ended = gesture.state else {
                 return
             }
-            dismiss()
+            closeInternal()
         }
 
         // Views

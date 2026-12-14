@@ -13,6 +13,7 @@ extension Hackle {
     ///
     /// - Parameter deviceToken: The device token for push notifications
     @objc static public func setPushToken(_ deviceToken: Data) {
+        FunctionCallMetrics.record("Hackle", "setPushToken(deviceToken)")
         DefaultPushTokenRegistry.shared.register(token: PushToken.of(value: deviceToken), timestamp: Date())
     }
 }
@@ -30,6 +31,7 @@ extension Hackle {
         willPresent notification: UNNotification,
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) -> Bool {
+        FunctionCallMetrics.record("Hackle", "userNotificationCenter(center,willPresent)")
         if let notificationData = NotificationData.from(data: notification.request.content.userInfo) {
             Log.info("Notification data received in foreground: \(notificationData.showForeground)")
             if (notificationData.showForeground) {
@@ -54,6 +56,14 @@ extension Hackle {
     @objc static public func handleNotification(
         response: UNNotificationResponse,
         handleAction: Bool = true
+    ) -> HackleNotification? {
+        FunctionCallMetrics.record("Hackle", "handleNotification(response,handleAction)")
+        return handleNotificationResponse(response, handleAction: handleAction)
+    }
+
+    private static func handleNotificationResponse(
+        _ response: UNNotificationResponse,
+        handleAction: Bool
     ) -> HackleNotification? {
         guard let notificationData = NotificationData.from(data: response.notification.request.content.userInfo),
               let clickData = NotificationClickData.from(data: notificationData, actionIdentifier: response.actionIdentifier) else {
@@ -165,26 +175,11 @@ extension Hackle {
         didReceive response: UNNotificationResponse,
         withCompletionHandler completionHandler: @escaping () -> Void
     ) -> Bool {
-        if handleNotification(response: response) == nil {
+        FunctionCallMetrics.record("Hackle", "userNotificationCenter(center,didReceive)", deprecated: true)
+        if handleNotificationResponse(response, handleAction: true) == nil {
             return false
         }
         completionHandler()
         return true
-    }
-}
-
-extension Hackle {
-    /// Sets the delegate that handles links from push notifications and in-app messages.
-    ///
-    /// Call this after `Hackle.initialize`. Calls made before initialization are ignored.
-    /// Push links held until initialization are received if the delegate is registered before replay.
-    /// Links are held only when `HackleDeferPushLinkUntilInitialized` is `YES` in Info.plist.
-    ///
-    /// - Parameter delegate: The ``HackleDelegate``, or nil to remove it
-    @objc static public func setDelegate(_ delegate: HackleDelegate?) {
-        guard let app = Hackle.app() else {
-            return
-        }
-        app.urlDispatcher.setDelegate(delegate)
     }
 }

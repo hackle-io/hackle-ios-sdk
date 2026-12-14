@@ -185,7 +185,17 @@ extension HackleInAppMessageUI {
             )
         }
 
+        func close() {
+            FunctionCallMetrics.record("HackleInAppMessageView", "close()")
+            closeInternal()
+        }
+
         func dismiss() {
+            FunctionCallMetrics.record("HackleInAppMessageView", "dismiss()", deprecated: true)
+            closeInternal()
+        }
+
+        func closeInternal() {
             if !presented {
                 return
             }

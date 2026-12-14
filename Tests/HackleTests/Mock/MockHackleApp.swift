@@ -145,15 +145,13 @@ class MockHackleAppCore: Mock, HackleAppCore {
     }
     
     func allVariationDetails(hackleAppContext: HackleAppContext) -> [Int: Decision] {
-        fatalError("NOT IMPLEMENTED")
+        [:]
     }
     
     func setPushToken(deviceToken: Data) {
-        fatalError("NOT IMPLEMENTED")
     }
     
     func setInAppMessageDelegate(_ delegate: (any HackleInAppMessageDelegate)?) {
-        fatalError("NOT IMPLEMENTED")
     }
 
     var isOptOutTracking: Bool = false
