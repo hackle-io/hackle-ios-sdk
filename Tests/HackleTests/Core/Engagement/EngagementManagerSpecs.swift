@@ -79,10 +79,10 @@ class EngagementManagerSpecs: QuickSpec {
                 screenManager.currentScreen = screen
                 sut.onScreenStarted(previousScreen: nil, currentScreen: screen, user: user, timestamp: Date(timeIntervalSince1970: 42))
 
-                sut.onLifecycle(lifecycle: .viewDidAppear(vc: UIViewController(), top: UIViewController()), timestamp: Date(timeIntervalSince1970: 42))
-                sut.onLifecycle(lifecycle: .viewDidDisappear(vc: UIViewController(), top: UIViewController()), timestamp: Date(timeIntervalSince1970: 42))
-                sut.onLifecycle(lifecycle: .viewWillAppear(vc: UIViewController(), top: UIViewController()), timestamp: Date(timeIntervalSince1970: 43))
-                sut.onLifecycle(lifecycle: .viewWillDisappear(vc: UIViewController(), top: UIViewController()), timestamp: Date(timeIntervalSince1970: 43))
+                sut.onLifecycle(lifecycle: .viewDidAppear(screen: screen, topScreen: screen), timestamp: Date(timeIntervalSince1970: 42))
+                sut.onLifecycle(lifecycle: .viewDidDisappear(screen: screen, topScreen: screen), timestamp: Date(timeIntervalSince1970: 42))
+                sut.onLifecycle(lifecycle: .viewWillAppear(screen: screen, topScreen: screen), timestamp: Date(timeIntervalSince1970: 43))
+                sut.onLifecycle(lifecycle: .viewWillDisappear(screen: screen, topScreen: screen), timestamp: Date(timeIntervalSince1970: 43))
 
                 verify(exactly: 0) {
                     listener.onEngagementMock
