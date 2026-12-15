@@ -92,9 +92,9 @@ class MockUserManager: Mock, UserManager, @unchecked Sendable {
         try call(syncMock, args: ())
     }
 
-    func onForeground(_ topViewController: UIViewController?, timestamp: Date, isFromBackground: Bool) {
+    func onForeground(_ topScreen: Screen?, timestamp: Date, isFromBackground: Bool) {
     }
 
-    func onBackground(_ topViewController: UIViewController?, timestamp: Date) {
+    func onBackground(_ topScreen: Screen?, timestamp: Date) {
     }
 }

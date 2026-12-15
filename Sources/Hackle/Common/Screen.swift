@@ -12,7 +12,7 @@ import UIKit
 ///
 /// Used for screen tracking
 @objc(HackleScreen)
-public class Screen: NSObject {
+public class Screen: NSObject, @unchecked Sendable {
     let name: String
     let className: String
     let properties: [String: Any]

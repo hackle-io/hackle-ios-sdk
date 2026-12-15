@@ -67,11 +67,11 @@ class DefaultScreenManager: ScreenManager, ViewLifecycleListener {
     func onLifecycle(lifecycle: ViewLifecycle, timestamp: Date) {
         Log.debug("ScreenManager.onLifecycle(lifecycle: \(lifecycle))")
         switch lifecycle {
-        case .viewDidAppear(_, let top):
-            updateScreen(screen: Screen.from(top), timestamp: timestamp)
+        case .viewDidAppear(_, let topScreen):
+            updateScreen(screen: topScreen, timestamp: timestamp)
             return
-        case .viewDidDisappear(_, let top):
-            updateScreen(screen: Screen.from(top), timestamp: timestamp)
+        case .viewDidDisappear(_, let topScreen):
+            updateScreen(screen: topScreen, timestamp: timestamp)
             return
         case .viewWillAppear, .viewWillDisappear:
             return
@@ -80,15 +80,15 @@ class DefaultScreenManager: ScreenManager, ViewLifecycleListener {
 }
 
 extension DefaultScreenManager: ApplicationLifecycleListener {
-    func onForeground(_ topViewController: UIViewController?, timestamp: Date, isFromBackground: Bool) {
+    func onForeground(_ topScreen: Screen?, timestamp: Date, isFromBackground: Bool) {
         Log.debug("ScreenManager.onForeground")
-        guard let top = topViewController else {
+        guard let topScreen else {
             return
         }
-        updateScreen(screen: Screen.from(top), timestamp: timestamp)
+        updateScreen(screen: topScreen, timestamp: timestamp)
     }
     
-    func onBackground(_ topViewController: UIViewController?, timestamp: Date) {
+    func onBackground(_ topScreen: Screen?, timestamp: Date) {
         // nothing to do
     }
 }

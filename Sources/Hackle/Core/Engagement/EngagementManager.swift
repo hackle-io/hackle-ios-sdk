@@ -68,12 +68,12 @@ class EngagementManager: ScreenListener, ViewLifecycleListener {
 }
 
 extension EngagementManager: ApplicationLifecycleListener {
-    func onForeground(_ topViewController: UIViewController?, timestamp: Date, isFromBackground: Bool) {
+    func onForeground(_ topScreen: Screen?, timestamp: Date, isFromBackground: Bool) {
         Log.debug("EngagementManager.onForeground")
         startEngagement(timestamp: timestamp)
     }
     
-    func onBackground(_ topViewController: UIViewController?, timestamp: Date) {
+    func onBackground(_ topScreen: Screen?, timestamp: Date) {
         Log.debug("EngagementManager.onBackground")
         guard let screen = screenManager.currentScreen else {
             return

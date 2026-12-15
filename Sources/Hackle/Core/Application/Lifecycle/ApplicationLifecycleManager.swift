@@ -65,22 +65,22 @@ class DefaultApplicationLifecycleManager: ApplicationLifecycleManager, Applicati
 
     @MainActor func willEnterForeground() {
         firstLaunch.set(newValue: false)
-        let top = viewManager.topViewController()
+        let topScreen = viewManager.topViewController().map(Screen.from)
         execute {
             Log.debug("ApplicationLifecycleManager.willEnterForeground")
             for listener in self.listeners {
-                listener.onForeground(top, timestamp: self.clock.now(), isFromBackground: self._currentState == .background)
+                listener.onForeground(topScreen, timestamp: self.clock.now(), isFromBackground: self._currentState == .background)
             }
             self._currentState = .foreground
         }
     }
 
     @MainActor func didEnterBackground() {
-        let top = viewManager.topViewController()
+        let topScreen = viewManager.topViewController().map(Screen.from)
         execute {
             Log.debug("ApplicationLifecycleManager.didEnterBackground")
             for listener in self.listeners {
-                listener.onBackground(top, timestamp: self.clock.now())
+                listener.onBackground(topScreen, timestamp: self.clock.now())
             }
             self._currentState = .background
         }
