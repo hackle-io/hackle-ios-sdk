@@ -115,21 +115,21 @@ class DefaultScreenManagerSpecs: QuickSpec {
         describe("onLifecycle") {
             context("viewDidAppear") {
                 it("update screen with top view") {
-                    sut.onLifecycle(lifecycle: .viewDidAppear(vc: TestViewController(), top: TopViewController()), timestamp: Date())
+                    sut.onLifecycle(lifecycle: .viewDidAppear(screen: Screen.from(TestViewController()), topScreen: Screen.from(TopViewController())), timestamp: Date())
                     expect(sut.currentScreen).to(equal(Screen.builder(name: "TopViewController", className: "TopViewController").build()))
                 }
             }
 
             context("viewDidDisappear") {
                 it("update screen with top view") {
-                    sut.onLifecycle(lifecycle: .viewDidDisappear(vc: TestViewController(), top: TopViewController()), timestamp: Date())
+                    sut.onLifecycle(lifecycle: .viewDidDisappear(screen: Screen.from(TestViewController()), topScreen: Screen.from(TopViewController())), timestamp: Date())
                     expect(sut.currentScreen).to(equal(Screen.builder(name: "TopViewController", className: "TopViewController").build()))
                 }
             }
 
             it("do nothing for viewWillAppear and viewWillDisappear") {
-                sut.onLifecycle(lifecycle: .viewWillAppear(vc: TestViewController(), top: TopViewController()), timestamp: Date())
-                sut.onLifecycle(lifecycle: .viewWillDisappear(vc: TestViewController(), top: TopViewController()), timestamp: Date())
+                sut.onLifecycle(lifecycle: .viewWillAppear(screen: Screen.from(TestViewController()), topScreen: Screen.from(TopViewController())), timestamp: Date())
+                sut.onLifecycle(lifecycle: .viewWillDisappear(screen: Screen.from(TestViewController()), topScreen: Screen.from(TopViewController())), timestamp: Date())
                 expect(sut.currentScreen).to(beNil())
             }
         }
@@ -170,8 +170,8 @@ class DefaultScreenManagerSpecs: QuickSpec {
                 let dedupSut = DefaultScreenManager(userManager: dedupUserManager, manualScreenViewDedupEnabled: false)
                 dedupSut.addListener(listener: dedupListener)
 
-                dedupSut.onLifecycle(lifecycle: .viewDidAppear(vc: TestViewController(), top: TopViewController()), timestamp: Date())
-                dedupSut.onLifecycle(lifecycle: .viewDidAppear(vc: TestViewController(), top: TopViewController()), timestamp: Date())
+                dedupSut.onLifecycle(lifecycle: .viewDidAppear(screen: Screen.from(TestViewController()), topScreen: Screen.from(TopViewController())), timestamp: Date())
+                dedupSut.onLifecycle(lifecycle: .viewDidAppear(screen: Screen.from(TestViewController()), topScreen: Screen.from(TopViewController())), timestamp: Date())
 
                 verify(exactly: 1) {
                     dedupListener.onScreenStartedMock
@@ -187,8 +187,8 @@ class DefaultScreenManagerSpecs: QuickSpec {
                 let dedupSut = DefaultScreenManager(userManager: dedupUserManager, manualScreenViewDedupEnabled: false)
                 dedupSut.addListener(listener: dedupListener)
 
-                dedupSut.onLifecycle(lifecycle: .viewDidAppear(vc: TestViewController(), top: TopViewController()), timestamp: Date())
-                dedupSut.onForeground(TopViewController(), timestamp: Date(), isFromBackground: true)
+                dedupSut.onLifecycle(lifecycle: .viewDidAppear(screen: Screen.from(TestViewController()), topScreen: Screen.from(TopViewController())), timestamp: Date())
+                dedupSut.onForeground(Screen.from(TopViewController()), timestamp: Date(), isFromBackground: true)
 
                 verify(exactly: 1) {
                     dedupListener.onScreenStartedMock

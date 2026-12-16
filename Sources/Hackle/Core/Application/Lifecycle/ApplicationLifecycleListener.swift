@@ -9,6 +9,6 @@ import Foundation
 import UIKit
 
 protocol ApplicationLifecycleListener {
-    func onForeground(_ topViewController: UIViewController?, timestamp: Date, isFromBackground: Bool)
-    func onBackground(_ topViewController: UIViewController?, timestamp: Date)
+    func onForeground(_ topScreen: Screen?, timestamp: Date, isFromBackground: Bool)
+    func onBackground(_ topScreen: Screen?, timestamp: Date)
 }

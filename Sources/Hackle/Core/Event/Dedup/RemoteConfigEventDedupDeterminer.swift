@@ -29,11 +29,11 @@ class RemoteConfigEventDedupDeterminer: CachedUserEventDedupDeterminer {
 }
 
 extension RemoteConfigEventDedupDeterminer: ApplicationLifecycleListener {
-    func onForeground(_ topViewController: UIViewController?, timestamp: Date, isFromBackground: Bool) {
+    func onForeground(_ topScreen: Screen?, timestamp: Date, isFromBackground: Bool) {
         // nothing to do
     }
     
-    func onBackground(_ topViewController: UIViewController?, timestamp: Date) {
+    func onBackground(_ topScreen: Screen?, timestamp: Date) {
         Log.debug("RemoteConfigEventDedupDeterminer.onBackground")
         self.dedupCache.saveToRepository()
     }

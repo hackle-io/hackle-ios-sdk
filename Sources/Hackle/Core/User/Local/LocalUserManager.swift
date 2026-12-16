@@ -227,11 +227,11 @@ class LocalUserManager: UserManager, @unchecked Sendable {
 
 // ApplicationLifecycleListener conformance (UserManager 프로토콜이 상속)
 extension LocalUserManager {
-    func onForeground(_ topViewController: UIViewController?, timestamp: Date, isFromBackground: Bool) {
+    func onForeground(_ topScreen: Screen?, timestamp: Date, isFromBackground: Bool) {
         // nothing to do
     }
 
-    func onBackground(_ topViewController: UIViewController?, timestamp: Date) {
+    func onBackground(_ topScreen: Screen?, timestamp: Date) {
         Log.debug("UserManager.onBackground")
         saveUser(user: currentUser)
     }
