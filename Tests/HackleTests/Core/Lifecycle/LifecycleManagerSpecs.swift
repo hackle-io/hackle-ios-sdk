@@ -50,8 +50,8 @@ class LifecycleManagerSpecs: QuickSpec {
 
             context("when top is valid and isOwnedView is true") {
                 it("should call listener with correct parameters") {
-                    let vc = UIViewController()
-                    let top = UIViewController()
+                    let vc = TestViewController()
+                    let top = TopViewController()
                     viewManager.top = top
                     viewManager.isOwnedView = true
 
@@ -62,8 +62,8 @@ class LifecycleManagerSpecs: QuickSpec {
                     }
                     let (lifecycle, timestamp) = listener.onLifecycleMock.firstInvokation().arguments
                     if case let .viewWillAppear(v, t) = lifecycle {
-                        expect(v).to(beIdenticalTo(vc))
-                        expect(t).to(beIdenticalTo(top))
+                        expect(v).to(equal(Screen.builder(name: "TestViewController", className: "TestViewController").build()))
+                        expect(t).to(equal(Screen.builder(name: "TopViewController", className: "TopViewController").build()))
                     } else {
                         fail("viewWillAppear")
                     }
@@ -104,8 +104,8 @@ class LifecycleManagerSpecs: QuickSpec {
 
             context("when top is valid and isOwnedView is true") {
                 it("should call listener with correct parameters") {
-                    let vc = UIViewController()
-                    let top = UIViewController()
+                    let vc = TestViewController()
+                    let top = TopViewController()
                     viewManager.top = top
                     viewManager.isOwnedView = true
 
@@ -116,8 +116,8 @@ class LifecycleManagerSpecs: QuickSpec {
                     }
                     let (lifecycle, timestamp) = listener.onLifecycleMock.firstInvokation().arguments
                     if case let .viewDidAppear(v, t) = lifecycle {
-                        expect(v).to(beIdenticalTo(vc))
-                        expect(t).to(beIdenticalTo(top))
+                        expect(v).to(equal(Screen.builder(name: "TestViewController", className: "TestViewController").build()))
+                        expect(t).to(equal(Screen.builder(name: "TopViewController", className: "TopViewController").build()))
                     } else {
                         fail("viewDidAppear")
                     }
@@ -158,8 +158,8 @@ class LifecycleManagerSpecs: QuickSpec {
 
             context("when top is valid and isOwnedView is true") {
                 it("should call listener with correct parameters") {
-                    let vc = UIViewController()
-                    let top = UIViewController()
+                    let vc = TestViewController()
+                    let top = TopViewController()
                     viewManager.top = top
                     viewManager.isOwnedView = true
 
@@ -170,8 +170,8 @@ class LifecycleManagerSpecs: QuickSpec {
                     }
                     let (lifecycle, timestamp) = listener.onLifecycleMock.firstInvokation().arguments
                     if case let .viewWillDisappear(v, t) = lifecycle {
-                        expect(v).to(beIdenticalTo(vc))
-                        expect(t).to(beIdenticalTo(top))
+                        expect(v).to(equal(Screen.builder(name: "TestViewController", className: "TestViewController").build()))
+                        expect(t).to(equal(Screen.builder(name: "TopViewController", className: "TopViewController").build()))
                     } else {
                         fail("viewWillDisappear")
                     }
@@ -212,8 +212,8 @@ class LifecycleManagerSpecs: QuickSpec {
 
             context("when top is valid and isOwnedView is true") {
                 it("should call listener with correct parameters") {
-                    let vc = UIViewController()
-                    let top = UIViewController()
+                    let vc = TestViewController()
+                    let top = TopViewController()
                     viewManager.top = top
                     viewManager.isOwnedView = true
 
@@ -224,8 +224,8 @@ class LifecycleManagerSpecs: QuickSpec {
                     }
                     let (lifecycle, timestamp) = listener.onLifecycleMock.firstInvokation().arguments
                     if case let .viewDidDisappear(v, t) = lifecycle {
-                        expect(v).to(beIdenticalTo(vc))
-                        expect(t).to(beIdenticalTo(top))
+                        expect(v).to(equal(Screen.builder(name: "TestViewController", className: "TestViewController").build()))
+                        expect(t).to(equal(Screen.builder(name: "TopViewController", className: "TopViewController").build()))
                     } else {
                         fail("viewDidDisappear")
                     }
@@ -233,5 +233,44 @@ class LifecycleManagerSpecs: QuickSpec {
                 }
             }
         }
+
+        describe("dispatch queue") {
+            it("should not retain view controllers while lifecycle is pending in queue") {
+                let queue = DispatchQueue(label: "LifecycleManagerSpecs")
+                sut.setDispatchQueue(queue: queue)
+                viewManager.isOwnedView = true
+                weak var weakVc: UIViewController?
+                weak var weakTop: UIViewController?
+
+                queue.suspend()
+                autoreleasepool {
+                    let vc = UIViewController()
+                    let top = UIViewController()
+                    weakVc = vc
+                    weakTop = top
+                    viewManager.top = top
+                    MainActor.assumeIsolated { sut.viewDidDisappear(vc: vc) }
+                    viewManager.top = nil
+                }
+                let retainedVc = weakVc != nil
+                let retainedTop = weakTop != nil
+                queue.resume()
+                queue.await()
+
+                expect(retainedVc).to(beFalse())
+                expect(retainedTop).to(beFalse())
+                verify(exactly: 1) {
+                    listener.onLifecycleMock
+                }
+            }
+        }
+    }
+
+    private class TestViewController: UIViewController {
+
+    }
+
+    private class TopViewController: UIViewController {
+
     }
 }
