@@ -148,12 +148,12 @@ class DefaultUserEventProcessor: UserEventProcessor, ApplicationLifecycleListene
         eventDispatcher.dispatch(events: events)
     }
     
-    func onForeground(_ topViewController: UIViewController?, timestamp: Date, isFromBackground: Bool) {
+    func onForeground(_ topScreen: Screen?, timestamp: Date, isFromBackground: Bool) {
         Log.debug("UserEventProcessor.onForeground")
         start()
     }
     
-    func onBackground(_ topViewController: UIViewController?, timestamp: Date) {
+    func onBackground(_ topScreen: Screen?, timestamp: Date) {
         Log.debug("UserEventProcessor.onBackground")
         stop()
     }

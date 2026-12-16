@@ -32,7 +32,7 @@ class ViewLifecycleManager: ViewLifecyclePublisher, @unchecked Sendable {
               viewManager.isOwnedView(vc: top) else {
             return
         }
-        publish(lifecycle: .viewWillAppear(vc: vc, top: top))
+        publish(lifecycle: .viewWillAppear(screen: Screen.from(vc), topScreen: Screen.from(top)))
     }
 
     @MainActor func viewDidAppear(vc: UIViewController) {
@@ -40,7 +40,7 @@ class ViewLifecycleManager: ViewLifecyclePublisher, @unchecked Sendable {
               viewManager.isOwnedView(vc: top) else {
             return
         }
-        publish(lifecycle: .viewDidAppear(vc: vc, top: top))
+        publish(lifecycle: .viewDidAppear(screen: Screen.from(vc), topScreen: Screen.from(top)))
     }
 
     @MainActor func viewWillDisappear(vc: UIViewController) {
@@ -48,7 +48,7 @@ class ViewLifecycleManager: ViewLifecyclePublisher, @unchecked Sendable {
               viewManager.isOwnedView(vc: top) else {
             return
         }
-        publish(lifecycle: .viewWillDisappear(vc: vc, top: top))
+        publish(lifecycle: .viewWillDisappear(screen: Screen.from(vc), topScreen: Screen.from(top)))
     }
 
     @MainActor func viewDidDisappear(vc: UIViewController) {
@@ -56,7 +56,7 @@ class ViewLifecycleManager: ViewLifecyclePublisher, @unchecked Sendable {
               viewManager.isOwnedView(vc: top) else {
             return
         }
-        publish(lifecycle: .viewDidDisappear(vc: vc, top: top))
+        publish(lifecycle: .viewDidDisappear(screen: Screen.from(vc), topScreen: Screen.from(top)))
     }
 
 

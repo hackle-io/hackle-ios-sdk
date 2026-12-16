@@ -199,12 +199,12 @@ class DefaultSessionManager: SessionManager, UserListener {
 }
 
 extension DefaultSessionManager: ApplicationLifecycleListener {
-    func onForeground(_ topViewController: UIViewController?, timestamp: Date, isFromBackground: Bool) {
+    func onForeground(_ topScreen: Screen?, timestamp: Date, isFromBackground: Bool) {
         Log.debug("SessionManager.onForeground")
         startNewSessionIfNeeded(context: SessionContext.of(user: userManager.currentUser, timestamp: timestamp, isApplicationStateChange: true))
     }
 
-    func onBackground(_ topViewController: UIViewController?, timestamp: Date) {
+    func onBackground(_ topScreen: Screen?, timestamp: Date) {
         Log.debug("SessionManager.onBackground")
         lock.lock {
             updateLastEventTime(timestamp: timestamp)

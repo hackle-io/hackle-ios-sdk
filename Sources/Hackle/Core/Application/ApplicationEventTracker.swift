@@ -41,14 +41,14 @@ class ApplicationEventTracker: ApplicationLifecycleListener, ApplicationInstallS
         track(trackEvent, timestamp)
     }
     
-    func onForeground(_ topViewController: UIViewController?, timestamp: Date, isFromBackground: Bool) {
+    func onForeground(_ topScreen: Screen?, timestamp: Date, isFromBackground: Bool) {
         let trackEvent = Event.builder(ApplicationEventTracker.APP_OPEN_EVENT_KEY)
             .property("is_from_background", isFromBackground)
             .build()
         track(trackEvent, timestamp)
     }
     
-    func onBackground(_ topViewController: UIViewController?, timestamp: Date) {
+    func onBackground(_ topScreen: Screen?, timestamp: Date) {
         let trackEvent = Event.builder(ApplicationEventTracker.APP_BACKGROUND_EVENT_KEY)
             .build()
         track(trackEvent, timestamp)
