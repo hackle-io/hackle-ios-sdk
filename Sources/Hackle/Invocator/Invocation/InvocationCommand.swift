@@ -25,6 +25,7 @@ enum InvocationCommand: String, CaseIterable {
     case updatePushSubscriptions
     case updateSmsSubscriptions
     case updateKakaoSubscriptions
+    case updateSubscriptions
    
     // AbTest
     case variation

@@ -387,6 +387,37 @@ class HackleInvocationSpec: QuickSpec {
                     expect(dict["data"]).to(beNil())
                     expect(core.hackleAppContext?.browserProperties["mock"] as? String) == "mocks"
                 }
+
+                it("channel") {
+                    let jsonString = createJsonString(
+                        command: "updateSubscriptions",
+                        parameters: ["channel": "EMAIL", "operations": ["$marketing": "SUBSCRIBED"]]
+                    )
+                    let result = sut.invoke(string: jsonString)
+
+                    expect(core.updateSubscriptionsRef.invokations().count) == 1
+                    let arguments = core.updateSubscriptionsRef.firstInvokation().arguments
+                    expect(arguments.0) == .email
+                    expect(arguments.1.toEvent(key: "mock").properties?["$marketing"] as? String) == "SUBSCRIBED"
+                    expect(result.jsonObject()!["success"] as? Bool) == true
+                    expect(core.hackleAppContext?.browserProperties["mock"] as? String) == "mocks"
+                }
+
+                it("invalid channel or operations") {
+                    let operations = ["$marketing": "SUBSCRIBED"]
+                    let invalidParameters: [[String: Any?]] = [
+                        ["channel": "email", "operations": operations],
+                        ["operations": operations],
+                        ["channel": "LINE", "operations": operations],
+                        ["channel": 1, "operations": operations],
+                        ["channel": "EMAIL"]
+                    ]
+                    for parameters in invalidParameters {
+                        let result = sut.invoke(string: createJsonString(command: "updateSubscriptions", parameters: parameters))
+                        expect(result.jsonObject()!["success"] as? Bool) == false
+                    }
+                    expect(core.updateSubscriptionsRef.invokations().count) == 0
+                }
             }
             it("reset user") {
                 let jsonString = createJsonString(command: "resetUser", parameters: [:])

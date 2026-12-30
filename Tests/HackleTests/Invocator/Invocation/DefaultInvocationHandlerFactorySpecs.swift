@@ -38,6 +38,8 @@ class DefaultInvocationHandlerFactorySpecs: QuickSpec {
                         expect(handler).to(beAnInstanceOf(UpdateSmsSubscriptionsInvocationHandler.self))
                     case .updateKakaoSubscriptions:
                         expect(handler).to(beAnInstanceOf(UpdateKakaoSubscriptionsInvocationHandler.self))
+                    case .updateSubscriptions:
+                        expect(handler).to(beAnInstanceOf(UpdateSubscriptionsInvocationHandler.self))
                     case .variation:
                         expect(handler).to(beAnInstanceOf(VariationInvocationHandler.self))
                     case .variationDetail:

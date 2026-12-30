@@ -62,6 +62,15 @@ extension HackleInvokeParameters {
         self["operations"] as? HackleSubscriptionOperationsDto
     }
 
+    /// 수신동의 채널을 반환합니다.
+    /// - Returns: `HackleSubscriptionChannel` 또는 `nil`
+    func subscriptionChannel() -> HackleSubscriptionChannel? {
+        guard let channel = self["channel"] as? String else {
+            return nil
+        }
+        return HackleSubscriptionChannel(rawValue: channel)
+    }
+
     /// 사용자의 전화번호를 반환합니다.
     /// - Returns: 전화번호 또는 `nil`
     func phoneNumber() -> String? {

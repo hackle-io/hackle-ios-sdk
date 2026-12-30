@@ -51,6 +51,8 @@ class DefaultInvocationHandlerFactory: InvocationHandlerFactory {
                 return UpdateSmsSubscriptionsInvocationHandler(core: core)
             case .updateKakaoSubscriptions:
                 return UpdateKakaoSubscriptionsInvocationHandler(core: core)
+            case .updateSubscriptions:
+                return UpdateSubscriptionsInvocationHandler(core: core)
             case .variation:
                 return VariationInvocationHandler(core: core)
             case .variationDetail:

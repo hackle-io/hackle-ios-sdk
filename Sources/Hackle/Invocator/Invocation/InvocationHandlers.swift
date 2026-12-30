@@ -221,6 +221,27 @@ class UpdateKakaoSubscriptionsInvocationHandler: SubscriptionsInvocationHandler 
     }
 }
 
+class UpdateSubscriptionsInvocationHandler: InvocationHandler {
+    typealias T = Void
+
+    private let core: HackleAppCore
+    init(core: HackleAppCore) {
+        self.core = core
+    }
+
+    func invoke(request: InvocationRequest) throws -> InvocationResponse<Void> {
+        guard let channel = request.parameters.subscriptionChannel() else {
+            throw HackleError.error("parameters.channel must be one of PUSH, SMS, KAKAO, EMAIL.")
+        }
+        guard let dto = request.parameters.subscriptionOperationDto() else {
+            throw HackleError.error("parameters.subscriptions must be provided.")
+        }
+        let operations = HackleSubscriptionOperations.from(dto: dto)
+        core.updateSubscriptions(channel: channel, operations: operations, hackleAppContext: request.appContext)
+        return .success()
+    }
+}
+
 // MARK: - AbTest
 
 protocol AbTestInvocationHandler: InvocationHandler {
