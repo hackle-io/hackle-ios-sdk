@@ -97,9 +97,33 @@ extension HackleApp {
 
     /// Updates push notification subscription status.
     ///
+    /// - Parameter operations: a set of subscription operations to apply
+    @available(*, deprecated, message: "Use updateSubscriptions(channel:operations:) instead.")
+    @objc public func updatePushSubscriptions(operations: HackleSubscriptionOperations) {
+        updateSubscriptions(channel: .push, operations: operations)
+    }
+
+    /// Updates SMS subscription status.
+    ///
+    /// - Parameter operations: a set of subscription operations to apply
+    @available(*, deprecated, message: "Use updateSubscriptions(channel:operations:) instead.")
+    @objc public func updateSmsSubscriptions(operations: HackleSubscriptionOperations) {
+        updateSubscriptions(channel: .sms, operations: operations)
+    }
+
+    /// Updates KakaoTalk subscription status.
+    ///
+    /// - Parameter operations: a set of subscription operations to apply
+    @available(*, deprecated, message: "Use updateSubscriptions(channel:operations:) instead.")
+    @objc public func updateKakaoSubscriptions(operations: HackleSubscriptionOperations) {
+        updateSubscriptions(channel: .kakao, operations: operations)
+    }
+
+    /// Updates push notification subscription status.
+    ///
     /// - Parameter status: the ``HacklePushSubscriptionStatus`` to apply
-    @available(*, deprecated, message: "Do not use this method because it does nothing. Use `updatePushSubscriptions(operations)` instead.")
+    @available(*, deprecated, message: "Do not use this method because it does nothing. Use `updateSubscriptions(channel:operations:)` instead.")
     @objc public func updatePushSubscriptionStatus(status: HacklePushSubscriptionStatus) {
-        Log.error("updatePushSubscriptionStatus does nothing. Use updatePushSubscriptions(operations) instead.")
+        Log.error("updatePushSubscriptionStatus does nothing. Use updateSubscriptions(channel:operations:) instead.")
     }
 }

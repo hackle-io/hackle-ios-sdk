@@ -69,22 +69,10 @@ class MockHackleAppCore: Mock, HackleAppCore {
         return call(updateUserPropertiesRef, args: (operations, hackleAppContext))
     }
     
-    lazy var updatePushSubscriptionsRef = MockFunction(self, updatePushSubscriptions as (HackleSubscriptionOperations, HackleAppContext) -> ())
-    func updatePushSubscriptions(operations: HackleSubscriptionOperations, hackleAppContext: HackleAppContext) {
+    lazy var updateSubscriptionsRef = MockFunction(self, updateSubscriptions)
+    func updateSubscriptions(channel: HackleSubscriptionChannel, operations: HackleSubscriptionOperations, hackleAppContext: HackleAppContext) {
         self.hackleAppContext = hackleAppContext
-        call(updatePushSubscriptionsRef, args: (operations, hackleAppContext))
-    }
-    
-    lazy var updateSmsSubscriptionsRef = MockFunction(self, updateSmsSubscriptions as (HackleSubscriptionOperations, HackleAppContext) -> ())
-    func updateSmsSubscriptions(operations: HackleSubscriptionOperations, hackleAppContext: HackleAppContext) {
-        self.hackleAppContext = hackleAppContext
-        call(updateSmsSubscriptionsRef, args: (operations, hackleAppContext))
-    }
-    
-    lazy var updateKakaoSubscriptionsRef = MockFunction(self, updateKakaoSubscriptions as (HackleSubscriptionOperations, HackleAppContext) -> ())
-    func updateKakaoSubscriptions(operations: HackleSubscriptionOperations, hackleAppContext: HackleAppContext) {
-        self.hackleAppContext = hackleAppContext
-        call(updateKakaoSubscriptionsRef, args: (operations, hackleAppContext))
+        call(updateSubscriptionsRef, args: (channel, operations, hackleAppContext))
     }
     
     lazy var resetUserRef = MockFunction(self, resetUser)

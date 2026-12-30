@@ -195,7 +195,7 @@ class UpdatePushSubscriptionsInvocationHandler: SubscriptionsInvocationHandler {
     }
 
     func update(core: HackleAppCore, operations: HackleSubscriptionOperations, context: HackleAppContext) {
-        core.updatePushSubscriptions(operations: operations, hackleAppContext: context)
+        core.updateSubscriptions(channel: .push, operations: operations, hackleAppContext: context)
     }
 }
 
@@ -206,7 +206,7 @@ class UpdateSmsSubscriptionsInvocationHandler: SubscriptionsInvocationHandler {
     }
 
     func update(core: HackleAppCore, operations: HackleSubscriptionOperations, context: HackleAppContext) {
-        core.updateSmsSubscriptions(operations: operations, hackleAppContext: context)
+        core.updateSubscriptions(channel: .sms, operations: operations, hackleAppContext: context)
     }
 }
 
@@ -217,7 +217,7 @@ class UpdateKakaoSubscriptionsInvocationHandler: SubscriptionsInvocationHandler 
     }
 
     func update(core: HackleAppCore, operations: HackleSubscriptionOperations, context: HackleAppContext) {
-        core.updateKakaoSubscriptions(operations: operations, hackleAppContext: context)
+        core.updateSubscriptions(channel: .kakao, operations: operations, hackleAppContext: context)
     }
 }
 

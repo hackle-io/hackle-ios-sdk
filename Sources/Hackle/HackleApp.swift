@@ -145,25 +145,13 @@ import WebKit
             .onComplete(queue: completionQueue, completion)
     }
 
-    /// Updates push notification subscription status.
+    /// Updates the subscription status of a channel.
     ///
-    /// - Parameter operations: a set of subscription operations to apply
-    @objc public func updatePushSubscriptions(operations: HackleSubscriptionOperations) {
-        hackleAppCore.updatePushSubscriptions(operations: operations, hackleAppContext: .default)
-    }
-
-    /// Updates SMS subscription status.
-    ///
-    /// - Parameter operations: a set of subscription operations to apply
-    @objc public func updateSmsSubscriptions(operations: HackleSubscriptionOperations) {
-        hackleAppCore.updateSmsSubscriptions(operations: operations, hackleAppContext: .default)
-    }
-
-    /// Updates KakaoTalk subscription status.
-    ///
-    /// - Parameter operations: a set of subscription operations to apply
-    @objc public func updateKakaoSubscriptions(operations: HackleSubscriptionOperations) {
-        hackleAppCore.updateKakaoSubscriptions(operations: operations, hackleAppContext: .default)
+    /// - Parameters:
+    ///   - channel: the ``HackleSubscriptionChannel`` to update
+    ///   - operations: a set of subscription operations to apply
+    @objc public func updateSubscriptions(channel: HackleSubscriptionChannel, operations: HackleSubscriptionOperations) {
+        hackleAppCore.updateSubscriptions(channel: channel, operations: operations, hackleAppContext: .default)
     }
 
     /// Resets the current user with completion.

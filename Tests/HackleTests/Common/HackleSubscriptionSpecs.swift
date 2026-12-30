@@ -26,6 +26,23 @@ class HackleSubscriptionSpecs: QuickSpec {
             }
         }
         
+        describe("HackleSubscriptionChannel") {
+            it("raw value and event key") {
+                let cases: [(HackleSubscriptionChannel, String, String)] = [
+                    (.push, "PUSH", "$push_subscriptions"),
+                    (.sms, "SMS", "$sms_subscriptions"),
+                    (.kakao, "KAKAO", "$kakao_subscriptions"),
+                    (.email, "EMAIL", "$email_subscriptions")
+                ]
+                for (channel, rawValue, eventKey) in cases {
+                    expect(channel.rawValue) == rawValue
+                    expect(HackleSubscriptionChannel(rawValue: rawValue)) == channel
+                    expect(channel.eventKey) == eventKey
+                }
+                expect(HackleSubscriptionChannel(rawValue: "email")).to(beNil())
+            }
+        }
+
         describe("HackleSubscriptionOperations") {
             it("should build subscription operations with correct values") {
                 let builder = HackleSubscriptionOperationsBuilder()

@@ -678,6 +678,28 @@ class HackleAppSpecs: QuickSpec {
                 expect(core.trackMock.firstInvokation().arguments.0.properties?["$information"] as? String) == "SUBSCRIBED"
                 expect(core.trackMock.firstInvokation().arguments.0.properties?["chat"] as? String) == "UNKNOWN"
             }
+
+            it("set email subscribed") {
+                sut.updateSubscriptions(
+                    channel: .email,
+                    operations: HackleSubscriptionOperations
+                        .builder()
+                        .marketing(.unsubscribed)
+                        .information(.subscribed)
+                        .custom("chat", status: .unknown)
+                        .build()
+                )
+                verify(exactly: 1) {
+                    core.trackMock
+                }
+                verify(exactly: 1) {
+                    eventProcessor.flushMock
+                }
+                expect(core.trackMock.firstInvokation().arguments.0.key) == "$email_subscriptions"
+                expect(core.trackMock.firstInvokation().arguments.0.properties?["$marketing"] as? String) == "UNSUBSCRIBED"
+                expect(core.trackMock.firstInvokation().arguments.0.properties?["$information"] as? String) == "SUBSCRIBED"
+                expect(core.trackMock.firstInvokation().arguments.0.properties?["chat"] as? String) == "UNKNOWN"
+            }
         }
 
         describe("setCurrentScreen") {

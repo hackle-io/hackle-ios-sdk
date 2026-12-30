@@ -317,13 +317,14 @@ class HackleInvocationSpec: QuickSpec {
                     let jsonString = createJsonString(command: "updatePushSubscriptions", parameters: parameters)
                     let result = sut.invoke(string: jsonString)
                     
-                    expect(core.updatePushSubscriptionsRef.invokations().count) == 1
+                    expect(core.updateSubscriptionsRef.invokations().count) == 1
                     
-                    let firstInvokation = core.updatePushSubscriptionsRef.firstInvokation()
+                    let firstInvokation = core.updateSubscriptionsRef.firstInvokation()
                     let arguments = firstInvokation.arguments
-                    expect(arguments.0.count) == 4
+                    expect(arguments.0) == .push
+                    expect(arguments.1.count) == 4
                     
-                    let mockEvent = arguments.0.toEvent(key: "mock")
+                    let mockEvent = arguments.1.toEvent(key: "mock")
                     expect(mockEvent.key) == "mock"
                     expect(mockEvent.properties?["$global"] as? String) == "SUBSCRIBED"
                     expect(mockEvent.properties?["$information"] as? String) == "UNSUBSCRIBED"
@@ -341,13 +342,14 @@ class HackleInvocationSpec: QuickSpec {
                     let jsonString = createJsonString(command: "updateSmsSubscriptions", parameters: parameters)
                     let result = sut.invoke(string: jsonString)
                     
-                    expect(core.updateSmsSubscriptionsRef.invokations().count) == 1
+                    expect(core.updateSubscriptionsRef.invokations().count) == 1
                     
-                    let firstInvokation = core.updateSmsSubscriptionsRef.firstInvokation()
+                    let firstInvokation = core.updateSubscriptionsRef.firstInvokation()
                     let arguments = firstInvokation.arguments
-                    expect(arguments.0.count) == 4
+                    expect(arguments.0) == .sms
+                    expect(arguments.1.count) == 4
                     
-                    let mockEvent = arguments.0.toEvent(key: "mock")
+                    let mockEvent = arguments.1.toEvent(key: "mock")
                     expect(mockEvent.key) == "mock"
                     expect(mockEvent.properties?["$global"] as? String) == "SUBSCRIBED"
                     expect(mockEvent.properties?["$information"] as? String) == "UNSUBSCRIBED"
@@ -365,13 +367,14 @@ class HackleInvocationSpec: QuickSpec {
                     let jsonString = createJsonString(command: "updateKakaoSubscriptions", parameters: parameters)
                     let result = sut.invoke(string: jsonString)
                     
-                    expect(core.updateKakaoSubscriptionsRef.invokations().count) == 1
+                    expect(core.updateSubscriptionsRef.invokations().count) == 1
                     
-                    let firstInvokation = core.updateKakaoSubscriptionsRef.firstInvokation()
+                    let firstInvokation = core.updateSubscriptionsRef.firstInvokation()
                     let arguments = firstInvokation.arguments
-                    expect(arguments.0.count) == 4
+                    expect(arguments.0) == .kakao
+                    expect(arguments.1.count) == 4
                     
-                    let mockEvent = arguments.0.toEvent(key: "mock")
+                    let mockEvent = arguments.1.toEvent(key: "mock")
                     expect(mockEvent.key) == "mock"
                     expect(mockEvent.properties?["$global"] as? String) == "SUBSCRIBED"
                     expect(mockEvent.properties?["$information"] as? String) == "UNSUBSCRIBED"

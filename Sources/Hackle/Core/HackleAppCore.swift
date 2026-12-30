@@ -33,11 +33,7 @@ protocol HackleAppCore: AnyObject {
     @discardableResult
     func updateUserProperties(operations: PropertyOperations, hackleAppContext: HackleAppContext) -> Task<Void, Never>
 
-    func updatePushSubscriptions(operations: HackleSubscriptionOperations, hackleAppContext: HackleAppContext)
-
-    func updateSmsSubscriptions(operations: HackleSubscriptionOperations, hackleAppContext: HackleAppContext)
-
-    func updateKakaoSubscriptions(operations: HackleSubscriptionOperations, hackleAppContext: HackleAppContext)
+    func updateSubscriptions(channel: HackleSubscriptionChannel, operations: HackleSubscriptionOperations, hackleAppContext: HackleAppContext)
 
     @discardableResult
     func resetUser(hackleAppContext: HackleAppContext) -> Task<Void, Never>
@@ -246,18 +242,8 @@ class DefaultHackleAppCore: HackleAppCore, @unchecked Sendable {
         return userManager.updateProperties(operations: operations)
     }
 
-    func updatePushSubscriptions(operations: HackleSubscriptionOperations, hackleAppContext: HackleAppContext) {
-        track(event: operations.toEvent(key: "$push_subscriptions"), hackleAppContext: hackleAppContext)
-        eventProcessor.flush()
-    }
-
-    func updateSmsSubscriptions(operations: HackleSubscriptionOperations, hackleAppContext: HackleAppContext) {
-        track(event: operations.toEvent(key: "$sms_subscriptions"), hackleAppContext: hackleAppContext)
-        eventProcessor.flush()
-    }
-
-    func updateKakaoSubscriptions(operations: HackleSubscriptionOperations, hackleAppContext: HackleAppContext) {
-        track(event: operations.toEvent(key: "$kakao_subscriptions"), hackleAppContext: hackleAppContext)
+    func updateSubscriptions(channel: HackleSubscriptionChannel, operations: HackleSubscriptionOperations, hackleAppContext: HackleAppContext) {
+        track(event: operations.toEvent(key: channel.eventKey), hackleAppContext: hackleAppContext)
         eventProcessor.flush()
     }
 
