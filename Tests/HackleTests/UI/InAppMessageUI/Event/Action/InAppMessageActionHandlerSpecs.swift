@@ -4,6 +4,16 @@ import Nimble
 import Quick
 
 class InAppMessageActionHandlerSpecs: QuickSpec {
+    private static func drainMainActor() {
+        let drained = AtomicReference(value: false)
+        Task { @MainActor in
+            drained.set(newValue: true)
+        }
+        while !drained.get() {
+            RunLoop.current.run(mode: .default, before: Date(timeIntervalSinceNow: 0.1))
+        }
+    }
+
     override class func spec() {
         describe("InAppMessageCloseActionHandler") {
             var sut: InAppMessageCloseActionHandler!
@@ -83,8 +93,9 @@ class InAppMessageActionHandlerSpecs: QuickSpec {
                     sut.handle(view: view, action: action)
                 }
 
-                // then - toEventually로 비동기 호출 대기
-                expect(urlHandler.openCallCount).toEventually(equal(1), timeout: .seconds(5))
+                // then
+                drainMainActor()
+                expect(urlHandler.openCallCount) == 1
                 expect(urlHandler.lastOpenedUrl?.absoluteString).to(equal("https://www.hackle.io"))
                 expect(urlHandler.channels) == [.inAppMessage]
             }
@@ -100,7 +111,8 @@ class InAppMessageActionHandlerSpecs: QuickSpec {
                     sut.handle(view: view, action: action)
                 }
 
-                expect(delegate.contexts.count).toEventually(equal(1), timeout: .seconds(5))
+                drainMainActor()
+                expect(delegate.contexts.count) == 1
                 expect(delegate.contexts.first?.channel) == .inAppMessage
                 expect(delegate.contexts.first?.url.absoluteString) == "myapp://home"
                 MainActor.assumeIsolated {
@@ -225,7 +237,8 @@ class InAppMessageActionHandlerSpecs: QuickSpec {
                     // then - view.dismiss()는 동기적으로 호출되고, urlHandler.open은 비동기로 호출됨
                     expect(view.presented).to(beFalse())
                 }
-                expect(urlHandler.openCallCount).toEventually(equal(1), timeout: .seconds(5))
+                drainMainActor()
+                expect(urlHandler.openCallCount) == 1
                 expect(urlHandler.lastOpenedUrl?.absoluteString).to(equal("https://www.hackle.io"))
                 expect(urlHandler.channels) == [.inAppMessage]
             }
@@ -260,7 +273,8 @@ class InAppMessageActionHandlerSpecs: QuickSpec {
                     expect(view.presented) == false
                 }
 
-                expect(delegate.contexts.count).toEventually(equal(1), timeout: .seconds(5))
+                drainMainActor()
+                expect(delegate.contexts.count) == 1
                 expect(delegate.contexts.first?.channel) == .inAppMessage
             }
 

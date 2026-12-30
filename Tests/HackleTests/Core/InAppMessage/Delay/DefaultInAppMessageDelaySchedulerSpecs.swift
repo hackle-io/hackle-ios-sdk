@@ -58,7 +58,7 @@ class DefaultInAppMessageDelaySchedulerSpecs: QuickSpec {
 
         it("task complete") {
             let sut = DefaultInAppMessageDelayScheduler(clock: SystemClock.shared, scheduler: Schedulers.dispatch())
-            let listener = MockInAppMessageScheduleListener()
+            let listener = SemaphoreScheduleListener()
             sut.setListener(listener: listener)
 
             let schedule = InAppMessageEntity.schedule(
@@ -72,14 +72,12 @@ class DefaultInAppMessageDelaySchedulerSpecs: QuickSpec {
                 requestedAt: Date(timeIntervalSince1970: 1.5)
             )
 
+            let scheduledAt = DispatchTime.now()
             let task = sut.schedule(delay: delay)
 
-            verify(exactly: 0) {
-                listener.onScheduleMock
-            }
-
-            expect(listener.onScheduleMock.invokations().count).toEventually(equal(1), timeout: .seconds(5))
-            withExtendedLifetime(sut) {}
+            expect(listener.scheduled.wait(timeout: .now() + 5)) == .success
+            expect(DispatchTime.now() >= scheduledAt + 0.5) == true
+            withExtendedLifetime((sut, task)) {}
         }
 
         it("task cancel") {
@@ -114,5 +112,13 @@ class DefaultInAppMessageDelaySchedulerSpecs: QuickSpec {
                 listener.onScheduleMock
             }
         }
+    }
+}
+
+private final class SemaphoreScheduleListener: InAppMessageScheduleListener {
+    let scheduled = DispatchSemaphore(value: 0)
+
+    func onSchedule(request: InAppMessageScheduleRequest) {
+        scheduled.signal()
     }
 }
