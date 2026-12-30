@@ -45,6 +45,10 @@ class DefaultInvocationHandlerFactory: InvocationHandlerFactory {
                 return SetPhoneNumberInvocationHandler(core: core)
             case .unsetPhoneNumber:
                 return UnsetPhoneNumberInvocationHandler(core: core)
+            case .setEmail:
+                return SetEmailInvocationHandler(core: core)
+            case .unsetEmail:
+                return UnsetEmailInvocationHandler(core: core)
             case .updatePushSubscriptions:
                 return UpdatePushSubscriptionsInvocationHandler(core: core)
             case .updateSmsSubscriptions:

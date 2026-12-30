@@ -21,6 +21,10 @@ enum InvocationCommand: String, CaseIterable {
     case setPhoneNumber
     case unsetPhoneNumber
     
+    // User - Email
+    case setEmail
+    case unsetEmail
+    
     // User - Subscription
     case updatePushSubscriptions
     case updateSmsSubscriptions

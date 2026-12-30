@@ -10,6 +10,7 @@ import Foundation
 /// Personally Identifiable Information Property
 enum PIIProperty: String {
     case phoneNumber = "$phone_number"
+    case email = "$email"
 }
 
 extension PropertyOperations {

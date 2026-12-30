@@ -32,6 +32,10 @@ class DefaultInvocationHandlerFactorySpecs: QuickSpec {
                         expect(handler).to(beAnInstanceOf(SetPhoneNumberInvocationHandler.self))
                     case .unsetPhoneNumber:
                         expect(handler).to(beAnInstanceOf(UnsetPhoneNumberInvocationHandler.self))
+                    case .setEmail:
+                        expect(handler).to(beAnInstanceOf(SetEmailInvocationHandler.self))
+                    case .unsetEmail:
+                        expect(handler).to(beAnInstanceOf(UnsetEmailInvocationHandler.self))
                     case .updatePushSubscriptions:
                         expect(handler).to(beAnInstanceOf(UpdatePushSubscriptionsInvocationHandler.self))
                     case .updateSmsSubscriptions:

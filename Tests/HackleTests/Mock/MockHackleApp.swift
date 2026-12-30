@@ -92,6 +92,18 @@ class MockHackleAppCore: Mock, HackleAppCore {
         self.hackleAppContext = hackleAppContext
         call(unsetPhoneNumberRef, args: hackleAppContext)
     }
+
+    lazy var setEmailRef = MockFunction(self, setEmail)
+    func setEmail(email: String, hackleAppContext: HackleAppContext) {
+        self.hackleAppContext = hackleAppContext
+        call(setEmailRef, args: (email, hackleAppContext))
+    }
+
+    lazy var unsetEmailRef = MockFunction(self, unsetEmail)
+    func unsetEmail(hackleAppContext: HackleAppContext) {
+        self.hackleAppContext = hackleAppContext
+        call(unsetEmailRef, args: hackleAppContext)
+    }
     
     lazy var variationDetailRef = MockFunction(self, variationDetail as (Int, HackleAppContext) -> Decision)
     func variationDetail(experimentKey: Int, hackleAppContext: HackleAppContext) -> Decision {

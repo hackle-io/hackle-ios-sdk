@@ -336,6 +336,28 @@ class HackleAppSpecs: QuickSpec {
                 }
                 expect(count) == 1
             }
+
+            it("setEmail") {
+                waitUntil { done in
+                    sut.setEmail(email: "User@Example.com") { done() }
+                }
+                verify(exactly: 1) { core.trackMock }
+                verify(exactly: 1) { eventProcessor.flushMock }
+                let event = core.trackMock.firstInvokation().arguments.0
+                expect(event.key) == "$secured_properties"
+                expect((event.properties?["$set"] as? [String: Any])?["$email"] as? String) == "User@Example.com"
+            }
+
+            it("unsetEmail") {
+                waitUntil { done in
+                    sut.unsetEmail { done() }
+                }
+                verify(exactly: 1) { core.trackMock }
+                verify(exactly: 1) { eventProcessor.flushMock }
+                let event = core.trackMock.firstInvokation().arguments.0
+                expect(event.key) == "$secured_properties"
+                expect((event.properties?["$unset"] as? [String: Any])?.keys.contains("$email")) == true
+            }
         }
 
         describe("experiment") {

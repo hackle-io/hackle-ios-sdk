@@ -77,6 +77,12 @@ extension HackleInvokeParameters {
         self["phoneNumber"] as? String
     }
 
+    /// 사용자의 이메일을 반환합니다.
+    /// - Returns: 이메일 또는 `nil`
+    func email() -> String? {
+        self["email"] as? String
+    }
+
     /// 실험 키(Experiment Key)를 `Int64` 타입으로 반환합니다.
     /// - Returns: 실험 키 또는 `nil`
     func experimentKey() -> Int? {

@@ -455,6 +455,27 @@ class HackleInvocationSpec: QuickSpec {
                 expect(dict["data"]).to(beNil())
                 expect(core.hackleAppContext?.browserProperties["mock"] as? String) == "mocks"
             }
+            it("setEmail") {
+                let result = sut.invoke(string: createJsonString(command: "setEmail", parameters: ["email": "user@example.com"]))
+                expect(core.setEmailRef.invokations().count) == 1
+                expect(core.setEmailRef.firstInvokation().arguments.0) == "user@example.com"
+                expect(result.jsonObject()!["success"] as? Bool) == true
+                expect(core.hackleAppContext?.browserProperties["mock"] as? String) == "mocks"
+            }
+            it("setEmail with invalid email") {
+                let invalidParameters: [[String: Any?]] = [[:], ["email": 1]]
+                for parameters in invalidParameters {
+                    let result = sut.invoke(string: createJsonString(command: "setEmail", parameters: parameters))
+                    expect(result.jsonObject()!["success"] as? Bool) == false
+                }
+                expect(core.setEmailRef.invokations().count) == 0
+            }
+            it("unsetEmail") {
+                let result = sut.invoke(string: createJsonString(command: "unsetEmail"))
+                expect(core.unsetEmailRef.invokations().count) == 1
+                expect(result.jsonObject()!["success"] as? Bool) == true
+                expect(core.hackleAppContext?.browserProperties["mock"] as? String) == "mocks"
+            }
             describe("variation") {
                 context("normal") {
                     it("happy case") {

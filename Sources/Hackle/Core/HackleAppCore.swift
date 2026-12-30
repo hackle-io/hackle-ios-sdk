@@ -42,6 +42,10 @@ protocol HackleAppCore: AnyObject {
 
     func unsetPhoneNumber(hackleAppContext: HackleAppContext)
 
+    func setEmail(email: String, hackleAppContext: HackleAppContext)
+
+    func unsetEmail(hackleAppContext: HackleAppContext)
+
     func variationDetail(experimentKey: Int, hackleAppContext: HackleAppContext) -> Decision
 
     func allVariationDetails(hackleAppContext: HackleAppContext) -> [Int: Decision]
@@ -264,6 +268,24 @@ class DefaultHackleAppCore: HackleAppCore, @unchecked Sendable {
     func unsetPhoneNumber(hackleAppContext: HackleAppContext) {
         let event = PropertyOperationsBuilder()
             .unset(PIIProperty.phoneNumber.rawValue)
+            .build()
+            .toSecuredEvent()
+        track(event: event, hackleAppContext: hackleAppContext)
+        eventProcessor.flush()
+    }
+
+    func setEmail(email: String, hackleAppContext: HackleAppContext) {
+        let event = PropertyOperationsBuilder()
+            .set(PIIProperty.email.rawValue, email)
+            .build()
+            .toSecuredEvent()
+        track(event: event, hackleAppContext: hackleAppContext)
+        eventProcessor.flush()
+    }
+
+    func unsetEmail(hackleAppContext: HackleAppContext) {
+        let event = PropertyOperationsBuilder()
+            .unset(PIIProperty.email.rawValue)
             .build()
             .toSecuredEvent()
         track(event: event, hackleAppContext: hackleAppContext)

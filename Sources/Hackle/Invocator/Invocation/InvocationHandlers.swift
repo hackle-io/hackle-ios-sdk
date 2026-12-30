@@ -170,6 +170,40 @@ class UnsetPhoneNumberInvocationHandler: InvocationHandler {
     }
 }
 
+// MARK: - User - Email
+
+class SetEmailInvocationHandler: InvocationHandler {
+    typealias T = Void
+
+    private let core: HackleAppCore
+    init(core: HackleAppCore) {
+        self.core = core
+    }
+
+    func invoke(request: InvocationRequest) throws -> InvocationResponse<Void> {
+        guard let email = request.parameters.email() else {
+            throw HackleError.error("parameters.email must be provided.")
+        }
+
+        core.setEmail(email: email, hackleAppContext: request.appContext)
+        return .success()
+    }
+}
+
+class UnsetEmailInvocationHandler: InvocationHandler {
+    typealias T = Void
+
+    private let core: HackleAppCore
+    init(core: HackleAppCore) {
+        self.core = core
+    }
+
+    func invoke(request: InvocationRequest) throws -> InvocationResponse<Void> {
+        core.unsetEmail(hackleAppContext: request.appContext)
+        return .success()
+    }
+}
+
 // MARK: User - Subscriptions
 
 protocol SubscriptionsInvocationHandler: InvocationHandler where T == Void {

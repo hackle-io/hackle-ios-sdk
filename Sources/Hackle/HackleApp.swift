@@ -184,6 +184,28 @@ import WebKit
         }
     }
 
+    /// Sets the email address for the current user with completion.
+    ///
+    /// - Parameters:
+    ///   - email: the email address to set
+    ///   - completion: callback to be executed when the operation is complete
+    @preconcurrency @objc public func setEmail(email: String, completion: @escaping @Sendable () -> ()) {
+        hackleAppCore.setEmail(email: email, hackleAppContext: .default)
+        completionQueue.async {
+            completion()
+        }
+    }
+
+    /// Removes the email address from the current user with completion.
+    ///
+    /// - Parameter completion: callback to be executed when the operation is complete
+    @preconcurrency @objc public func unsetEmail(completion: @escaping @Sendable () -> ()) {
+        hackleAppCore.unsetEmail(hackleAppContext: .default)
+        completionQueue.async {
+            completion()
+        }
+    }
+
     /// Decide the variation to expose to the user for experiment.
     ///
     /// - Parameters:
@@ -356,6 +378,18 @@ extension HackleApp {
     /// Removes the phone number from the current user.
     public func unsetPhoneNumber() async {
         hackleAppCore.unsetPhoneNumber(hackleAppContext: .default)
+    }
+
+    /// Sets the email address for the current user.
+    ///
+    /// - Parameter email: the email address to set
+    public func setEmail(email: String) async {
+        hackleAppCore.setEmail(email: email, hackleAppContext: .default)
+    }
+
+    /// Removes the email address from the current user.
+    public func unsetEmail() async {
+        hackleAppCore.unsetEmail(hackleAppContext: .default)
     }
 
     /// Fetches the latest configuration from the Hackle servers, and suspends until the fetch completes.
