@@ -145,13 +145,17 @@ import WebKit
             .onComplete(queue: completionQueue, completion)
     }
 
-    /// Updates the subscription status of a channel.
+    /// Updates the subscription status of a channel with completion.
     ///
     /// - Parameters:
     ///   - channel: the ``HackleSubscriptionChannel`` to update
     ///   - operations: a set of subscription operations to apply
-    @objc public func updateSubscriptions(channel: HackleSubscriptionChannel, operations: HackleSubscriptionOperations) {
+    ///   - completion: callback to be executed when the operation is complete
+    @preconcurrency @objc public func updateSubscriptions(channel: HackleSubscriptionChannel, operations: HackleSubscriptionOperations, completion: @escaping @Sendable () -> ()) {
         hackleAppCore.updateSubscriptions(channel: channel, operations: operations, hackleAppContext: .default)
+        completionQueue.async {
+            completion()
+        }
     }
 
     /// Resets the current user with completion.
@@ -359,6 +363,15 @@ extension HackleApp {
     /// - Parameter operations: a set of ``PropertyOperations`` to apply to user properties
     public func updateUserProperties(operations: PropertyOperations) async {
         await hackleAppCore.updateUserProperties(operations: operations, hackleAppContext: .default).value
+    }
+
+    /// Updates the subscription status of a channel.
+    ///
+    /// - Parameters:
+    ///   - channel: the ``HackleSubscriptionChannel`` to update
+    ///   - operations: a set of subscription operations to apply
+    public func updateSubscriptions(channel: HackleSubscriptionChannel, operations: HackleSubscriptionOperations) async {
+        hackleAppCore.updateSubscriptions(channel: channel, operations: operations, hackleAppContext: .default)
     }
 
     /// Resets the current user, and suspends until the user synchronization completes.

@@ -702,15 +702,17 @@ class HackleAppSpecs: QuickSpec {
             }
 
             it("set email subscribed") {
-                sut.updateSubscriptions(
-                    channel: .email,
-                    operations: HackleSubscriptionOperations
-                        .builder()
-                        .marketing(.unsubscribed)
-                        .information(.subscribed)
-                        .custom("chat", status: .unknown)
-                        .build()
-                )
+                waitUntil { done in
+                    sut.updateSubscriptions(
+                        channel: .email,
+                        operations: HackleSubscriptionOperations
+                            .builder()
+                            .marketing(.unsubscribed)
+                            .information(.subscribed)
+                            .custom("chat", status: .unknown)
+                            .build()
+                    ) { done() }
+                }
                 verify(exactly: 1) {
                     core.trackMock
                 }
