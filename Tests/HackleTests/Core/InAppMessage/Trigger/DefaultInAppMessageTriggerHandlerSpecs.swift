@@ -7,11 +7,11 @@ import Quick
 class DefaultInAppMessageTriggerHandlerSpecs: QuickSpec {
     override class func spec() {
 
-        var scheduleProcessor: MockInAppMessageScheduleProcessor!
+        var scheduleProcessor: SemaphoreScheduleProcessor!
         var sut: DefaultInAppMessageTriggerHandler!
 
         beforeEach {
-            scheduleProcessor = MockInAppMessageScheduleProcessor()
+            scheduleProcessor = SemaphoreScheduleProcessor()
             sut = DefaultInAppMessageTriggerHandler(
                 scheduleProcessor: scheduleProcessor
             )
@@ -23,21 +23,25 @@ class DefaultInAppMessageTriggerHandlerSpecs: QuickSpec {
             let event = UserEvents.track("test", timestamp: 42)
             let trigger = InAppMessageTrigger(inAppMessage: inAppMessage, reason: DecisionReason.IN_APP_MESSAGE_TARGET, event: event)
 
-            let scheduleResponse = InAppMessageScheduleResponse.of(
-                request: try InAppMessageSchedule.create(trigger: trigger).toRequest(type: .triggered, requestedAt: Date(timeIntervalSince1970: 42)),
-                code: .deliver
-            )
-            every(scheduleProcessor.processMock).returns(scheduleResponse)
-
             // when
             try sut.handle(trigger: trigger)
 
-            // then — handle은 Task {}로 발사되므로 toEventually로 완료 대기
-            expect(scheduleProcessor.processMock.invokations().count).toEventually(equal(1), timeout: .seconds(5))
-            let request = scheduleProcessor.processMock.firstInvokation()
-                .arguments
-            expect(request.scheduleType) == .triggered
-            expect(request.requestedAt) == Date(timeIntervalSince1970: 42)
+            // then
+            expect(scheduleProcessor.processed.wait(timeout: .now() + 5)) == .success
+            let request = scheduleProcessor.request.get()
+            expect(request?.scheduleType) == .triggered
+            expect(request?.requestedAt) == Date(timeIntervalSince1970: 42)
         }
+    }
+}
+
+private final class SemaphoreScheduleProcessor: InAppMessageScheduleProcessor {
+    let request = AtomicReference<InAppMessageScheduleRequest?>(value: nil)
+    let processed = DispatchSemaphore(value: 0)
+
+    func process(request: InAppMessageScheduleRequest) async -> InAppMessageScheduleResponse {
+        self.request.set(newValue: request)
+        processed.signal()
+        return InAppMessageScheduleResponse.of(request: request, code: .deliver)
     }
 }
