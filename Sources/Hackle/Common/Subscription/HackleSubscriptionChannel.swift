@@ -5,7 +5,7 @@
 //  Created by sungwoo.yeo on 12/30/26.
 //
 
-@objc public enum HackleSubscriptionChannel: Int, RawRepresentable {
+@objc public enum HackleSubscriptionChannel: Int, RawRepresentable, Sendable {
     case push
     case sms
     case kakao

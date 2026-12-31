@@ -160,6 +160,7 @@ extension HackleSubscriptionOperations {
         let builder = HackleSubscriptionOperations.builder()
         for (key, value) in dto {
             guard let status = HackleSubscriptionStatus(rawValue: value) else {
+                Log.warn("Invalid subscription status. [key=\(key), status=\(value)]")
                 continue
             }
             builder.custom(key, status: status)

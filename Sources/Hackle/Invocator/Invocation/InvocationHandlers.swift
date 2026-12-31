@@ -214,7 +214,7 @@ protocol SubscriptionsInvocationHandler: InvocationHandler where T == Void {
 extension SubscriptionsInvocationHandler {
     func invoke(request: InvocationRequest) throws -> InvocationResponse<Void> {
         guard let dto = request.parameters.subscriptionOperationDto() else {
-            throw HackleError.error("parameters.subscriptions must be provided.")
+            throw HackleError.error("parameters.operations must be provided.")
         }
         let operations = HackleSubscriptionOperations.from(dto: dto)
         update(core: core, operations: operations, context: request.appContext)
@@ -268,7 +268,7 @@ class UpdateSubscriptionsInvocationHandler: InvocationHandler {
             throw HackleError.error("parameters.channel must be one of PUSH, SMS, KAKAO, EMAIL.")
         }
         guard let dto = request.parameters.subscriptionOperationDto() else {
-            throw HackleError.error("parameters.subscriptions must be provided.")
+            throw HackleError.error("parameters.operations must be provided.")
         }
         let operations = HackleSubscriptionOperations.from(dto: dto)
         core.updateSubscriptions(channel: channel, operations: operations, hackleAppContext: request.appContext)
